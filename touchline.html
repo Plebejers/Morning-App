@@ -118,7 +118,7 @@ var LN=['Silva','Okafor','Martin','Novak','Tremblay','Gagnon','Roy','Singh','Pat
 var TOWN=['Riverside','Northgate','Eastbrook','Kingsway','Harbour','Ashford','Millbrook','Westfield','Oakridge','Pinecrest','Lakeshore','Stonebridge','Cedar Park','Highfield','Brookside','Fairview','Elm Grove','Maplewood','Hillcrest','Ironbridge','Bayview','Thornhill','Greenwood','Redcliffe','Silverlake','Foxley','Dunmore','Castleton','Port Avery','Blackwater'];
 var SUF=['Academy','United','Athletic','Rovers','FC','City','Wanderers','Town'];
 var TN=['','Elite Academy League','National Youth Division','Provincial Youth League','Regional U16 League'];
-var OB=[0,70,60,51,43];
+var OB=[0,76,66,56,46];
 var ST={poss:['Plays out from the back','Short passes from the keeper, patient build-up.'],direct:['Goes long','Skips midfield, balls in behind your defence.'],press:['Presses high','Hunts the ball in your half.'],counter:['Sits deep and counters','Waits for your mistake, then breaks fast.']};
 var STK=Object.keys(ST);
 var STN={poss:'playing out from the back',direct:'going long',press:'pressing high',counter:'sitting deep and countering'};
@@ -195,9 +195,9 @@ function stars(n){n=cl(Math.round(n),1,5);return '★★★★★'.slice(0,n)+'�
 function potStars(p){return stars((p.ps-38)/10);}
 
 function mkP(pos,age,tier){
-  var base=32+(4-tier)*6+(age-15)*3.5,o=base+rnd(-4,7);
+  var rp=(G&&G.rep)||0,base=32+(4-tier)*6+(age-15)*3.5+rp*0.7,o=base+rnd(-4,7);
   var t=[pick(TRK)];if(Math.random()<.55){var t2=pick(TRK);if(t2!==t[0])t.push(t2);}
-  var pot=Math.round(cl(o+rnd(6,40),o+4,92));
+  var pot=Math.round(cl(o+rnd(6,40)+rp*0.8,o+4,94));
   return {ao:mkAo(),id:++G.pid,n:pick(FN)+' '+pick(LN),pos:pos,age:age,o:+o.toFixed(1),pot:pot,ps:pot+ri(-7,7),cf:ri(48,65),ft:100,tr:t,kn:[],ap:0,m0:0,gs:0,s0:+o.toFixed(1),rest:false};
 }
 function teamName(used){var n;do{n=pick(TOWN)+' '+pick(SUF);}while(used.indexOf(n)>=0||n===G.club);used.push(n);return n;}
@@ -401,7 +401,7 @@ function finish(){
     var ageF=p.age<=16?1.2:p.age===17?1:0.7;if(p.tr.indexOf('late')>=0&&p.age>=17)ageF*=1.6;if(p.tr.indexOf('quick')>=0)ageF*=1.3;
     var tf=G.foc==='tech'?1.15:G.foc==='youth'?(p.age<=16?1.45:0.85):1;if(c.prep==='youth'&&p.age<=16)tf*=1.3;
     var rs=rmap[p.id]?suit(p,rmap[p.id]):0,rf=m>0?(rs>0.35?1.15:rs<-0.3?0.85:1):1;
-    var g=gap*0.022*(m/90+0.25)*ageF*tf*rf*(0.7+p.cf/166)*rnd(0.6,1.4);
+    var g=gap*0.026*(m/90+0.4)*ageF*tf*rf*(0.7+p.cf/166)*rnd(0.6,1.4);
     p.o=+Math.min(p.pot,p.o+g).toFixed(2);
     if(m>0){p.ap++;p.m0=0;}else p.m0++;
     p.ft=cl(p.ft+(G.foc==='fit'?17:10),0,100);
@@ -459,15 +459,18 @@ function endSeason(){
   else if(pos>=7&&G.tier<4){move=1;head='Relegated to the '+TN[G.tier+1]+'.';}
   else head='Finished '+pos+(pos===1?'st':pos===2?'nd':pos===3?'rd':'th')+' in the '+TN[G.tier]+'.';
   var bt=[],stall=[],grad=[];
-  G.sq.forEach(function(p){var gn=p.o-p.s0;if(gn>=5)bt.push(p.n+' (+'+gn.toFixed(0)+')');else if(p.age<=17&&gn<2&&p.pot-p.o>12)stall.push(p.n);if(p.age>=18)grad.push(p.n);});
+  G.sq.forEach(function(p){var gn=p.o-p.s0;if(gn>=5)bt.push(p.n+' (+'+gn.toFixed(0)+')');else if(p.age<=17&&gn<2&&p.pot-p.o>12)stall.push(p.n);if(p.age>=19)grad.push(p.n);});
+  var xiAvg=function(){var a=G.sq.slice().sort(function(x,y){return y.o-x.o;}).slice(0,11);return a.reduce(function(s,p){return s+p.o;},0)/a.length;}();
+  var dRep=(pos===1&&G.tier===1?3:0)+(move<0?2:0)+(pos<=3&&move>=0?1:0)+(move>0?-1:0);G.rep=cl((G.rep||0)+dRep,0,12);
+  var prevAvg=G.hist.length&&G.hist[G.hist.length-1].xi?G.hist[G.hist.length-1].xi:null;
   var sacked=G.ch<15||G.dr<15;
-  G.hist.push({s:G.season,t:t0,pos:pos});
-  G.eos={head:head,pos:pos,bt:bt,stall:stall,grad:grad,move:move,sacked:sacked,why:G.ch<15?'The chairman has had enough of the results.':G.dr<15?'The development director says you forgot what an academy is for.':''};
+  G.hist.push({s:G.season,t:t0,pos:pos,xi:+xiAvg.toFixed(1)});
+  G.eos={xi:+xiAvg.toFixed(1),prev:prevAvg,dRep:dRep,rep:G.rep,top:G.sq.slice().sort(function(a,b){return (b.o-b.s0)-(a.o-a.s0);}).slice(0,3).map(function(p){return p.n+' +'+(p.o-p.s0).toFixed(1)+' (now '+Math.floor(p.o)+')';}),head:head,pos:pos,bt:bt,stall:stall,grad:grad,move:move,sacked:sacked,why:G.ch<15?'The chairman has had enough of the results.':G.dr<15?'The development director says you forgot what an academy is for.':''};
   G.phase='eos';
 }
 function newSeason(){
   var e=G.eos;G.tier=cl(G.tier+e.move,1,4);G.season++;
-  G.sq=G.sq.filter(function(p){return p.age<18;});
+  G.sq=G.sq.filter(function(p){return p.age<19;});
   G.sq.forEach(function(p){p.age++;p.s0=p.o;p.m0=0;p.ft=100;p.gs=0;p.rest=false;});
   Object.keys(MIX).forEach(function(pos){var have=G.sq.filter(function(p){return p.pos===pos;}).length;for(var i=have;i<MIX[pos];i++)G.sq.push(mkP(pos,Math.random()<0.6?15:16,G.tier));});
   G.ch=Math.round((G.ch+60)/2);G.dr=Math.round((G.dr+60)/2);
@@ -551,7 +554,8 @@ function eosCard(){
   if(e.sacked)h+='<div style="margin-top:6px" class="r">You have been sacked. '+esc(e.why)+'</div>';
   h+='<div class="lbl">Breakthroughs</div><div>'+(e.bt.length?e.bt.map(esc).join('<br>'):'<span class="sub">Nobody made a big jump.</span>')+'</div>';
   h+='<div class="lbl">Stalled</div><div>'+(e.stall.length?e.stall.map(esc).join('<br>'):'<span class="sub">Nobody.</span>')+'</div>';
-  h+='<div class="lbl">Moving up to the U19s</div><div>'+(e.grad.length?e.grad.map(esc).join('<br>'):'<span class="sub">Nobody this year.</span>')+'</div></div>';
+  h+='<div class="lbl">Squad strength</div><div>Best XI average <b>'+Math.round(e.xi)+'</b>'+(e.prev?' (last season '+Math.round(e.prev)+')':'')+'</div><div class="sub">Biggest growers: '+(e.top||[]).map(esc).join(', ')+'</div>'+(e.dRep?'<div class="sub" style="margin-top:6px">Academy reputation '+(e.dRep>0?'up':'down')+' ('+e.rep+'/12). '+(e.dRep>0?'Better kids will want to join.':'Fewer top prospects will come.')+'</div>':'');
+  h+='<div class="lbl">Leaving at 19</div><div>'+(e.grad.length?e.grad.map(esc).join('<br>'):'<span class="sub">Nobody this year.</span>')+'</div></div>';
   return h+(e.sacked?'<button class="btn" data-a="restart">New career</button>':'<button class="btn" data-a="nseason">Start season '+(G.season+1)+'</button>');
 }
 var SEL=null,TE=false,TSEL=null;
@@ -629,7 +633,7 @@ function vTable(){
   var ord=order(),h='<div class="card"><div class="sub">'+esc(TN[G.tier])+' &middot; Matchday '+Math.min(G.md,G.fx.length)+' of '+G.fx.length+'</div><table style="margin-top:8px"><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th></tr>';
   ord.forEach(function(i,k){var t=G.tb[i],cls=(G.tm[i].me?'me ':'')+(k<2&&G.tier>1?'up':k>=6&&G.tier<4?'dn':'');h+='<tr class="'+cls+'"><td>'+(k+1)+'</td><td>'+esc(G.tm[i].n)+'</td><td>'+t.p+'</td><td>'+(t.gf-t.ga>0?'+':'')+(t.gf-t.ga)+'</td><td>'+t.pts+'</td></tr>';});
   h+='</table><div class="sub" style="margin-top:10px">'+(G.tier>1?'Top 2 go up. ':'Win it for the trophy. ')+(G.tier<4?'Bottom 2 go down.':'')+'</div></div>';
-  if(G.hist.length||G.troph)h+='<div class="card"><div class="lbl" style="margin-top:0">History</div>'+(G.troph?'<div style="margin-bottom:8px">Trophies: '+G.troph+'</div>':'')+G.hist.slice().reverse().map(function(x){return '<div class="sub">Season '+x.s+': '+x.pos+(x.pos===1?'st':x.pos===2?'nd':x.pos===3?'rd':'th')+', '+esc(TN[x.t])+'</div>';}).join('')+'</div>';
+  if(G.hist.length||G.troph)h+='<div class="card"><div class="lbl" style="margin-top:0">History</div>'+(G.troph?'<div style="margin-bottom:8px">Trophies: '+G.troph+'</div>':'')+G.hist.slice().reverse().map(function(x){return '<div class="sub">Season '+x.s+': '+x.pos+(x.pos===1?'st':x.pos===2?'nd':x.pos===3?'rd':'th')+', '+esc(TN[x.t])+(x.xi?' &middot; best XI '+Math.round(x.xi):'')+'</div>';}).join('')+'</div>';
   return h;
 }
 function vNotes(){
