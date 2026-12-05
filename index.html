@@ -136,6 +136,18 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .pg.pgGame{padding:calc(var(--th,76px)) 0 0;overflow:hidden}
 #gameFrame{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 @media (prefers-reduced-motion:reduce){#tabs .tab{transition:none}}
+.gvd{padding:14px 0;border-top:1px solid var(--line)}
+.gvd:first-child{border-top:0}
+.sw{display:block;flex:none;width:54px!important;height:32px;min-height:0;border-radius:16px;background:var(--line);position:relative;border:0;padding:0!important;margin:0;box-shadow:none}
+.sw:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--mu);transition:transform .2s}
+.sw.on{background:var(--tx)}.sw.on:after{transform:translateX(22px);background:var(--bg)}
+.gvr{width:100%;margin:12px 0 4px;accent-color:var(--tx);height:28px}
+.gvc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gvc button{width:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:none;color:var(--tx);border:1px solid var(--line);font:700 11px 'Space Mono',monospace;margin:0;box-shadow:none}
+.gvc button i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.gvs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.gvs button{width:auto;flex:1;min-height:40px;padding:0 10px;margin:0}
+
 /* carousel tab bar */
 #pill{display:none!important}
 #tclip{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
@@ -296,7 +308,7 @@ html:not(.boot) body{animation:bootin .32s ease}
 <div id="clock" class="hide">--:--</div>
 
 <div id="ptr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></div>
-<div id="tabwrap"><div class="tin"><div class="tpad"><nav id="tabs" aria-label="Pages"><div id="pill"></div><div id="tclip"><div id="tstrip"><div class="tab on" data-i="0">Commute</div><div class="tab" data-i="1">Markets</div><div class="tab" data-i="2">Mood</div><div class="tab" data-i="3">Reading</div><div class="tab" data-i="4">Game</div><div class="tab" data-i="5">Settings</div></div></div></nav></div></div></div>
+<div id="tabwrap"><div class="tin"><div class="tpad"><nav id="tabs" aria-label="Pages"><div id="pill"></div><div id="tclip"><div id="tstrip"><div class="tab on" data-i="0">Commute</div><div class="tab" data-i="1">Home</div><div class="tab" data-i="2">Markets</div><div class="tab" data-i="3">Mood</div><div class="tab" data-i="4">Reading</div><div class="tab" data-i="5">Game</div><div class="tab" data-i="6">Settings</div></div></div></nav></div></div></div>
 <div id="pager">
 <div class="pg"><div class="in">
 <button type="button" class="ghost" id="mdNudge" style="display:none;margin-bottom:12px">Log today's mood</button>
@@ -346,6 +358,12 @@ html:not(.boot) body{animation:bootin .32s ease}
   </div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
+<div class="pg"><div class="in">
+<section class="card">
+  <div class="row" style="display:flex;align-items:center;justify-content:space-between"><h2>Lights</h2><button type="button" class="ghost sm" id="gvRef">Refresh</button></div>
+  <div id="gvOut"></div>
+</section>
+</div></div>
 <div class="pg"><div class="in">
 <section class="card">
   <h2>Markets</h2>
@@ -454,12 +472,13 @@ html:not(.boot) body{animation:bootin .32s ease}
   </div>
   <button class="ghost" id="locBtn">Use my location</button>
   <div class="row"><label style="flex:1">Stock proxy URL<input type="text" id="proxy" placeholder="https://xxxx.workers.dev"></label></div>
+  <div class="row"><label style="flex:1">Govee API key<input type="password" id="gkey" autocomplete="off" placeholder="From the Govee Home app"></label></div>
   <div class="sub slb">Portfolio (VEQT)</div>
   <div class="row"><label>Shares<input type="number" inputmode="decimal" id="pfSh"></label><label>Avg cost ($)<input type="number" inputmode="decimal" id="pfAv"></label></div>
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 177</div>
+  <div class="sub" style="margin-top:12px">build 178</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -795,6 +814,75 @@ function pfIn(){var sh=parseFloat($('pfSh').value),av=parseFloat($('pfAv').value
 if(S.pf){$('pfSh').value=S.pf.sh;$('pfAv').value=S.pf.avg;}
 $('pfSh').addEventListener('input',pfIn);$('pfAv').addEventListener('input',pfIn);
 drawPf();
+
+/* Govee lights */
+var GV={dev:[],st:{},err:'',mode:null,busy:{}};
+try{GV.dev=JSON.parse(localStorage.getItem('glance-gv')||'[]');}catch(e){}
+function gvKey(){return (S.gkey||'').trim();}
+function gvCall(path,body){
+  var h={'Content-Type':'application/json'},o={method:body?'POST':'GET',headers:h};if(body)o.body=JSON.stringify(body);
+  function via(){var px=stkPx();if(!px)return Promise.reject(new Error('blocked'));var h2={'Content-Type':'application/json','X-Govee-Key':gvKey()};return fetch(px+'/govee/'+path,{method:o.method,headers:h2,body:o.body});}
+  function direct(){h['Govee-API-Key']=gvKey();return fetch('https://openapi.api.govee.com/router/api/v1/'+path,o);}
+  var p=GV.mode==='proxy'?via():direct().catch(function(){GV.mode='proxy';return via();});
+  return p.then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t);}catch(e){}if(r.status===404&&j.error==='not found')throw new Error('worker');if(r.status===401)throw new Error('key');if(r.status===429)throw new Error('limit');if(!r.ok||(j.code&&j.code!==200))throw new Error(j.message||j.msg||('HTTP '+r.status));return j;});});
+}
+function gvCap(d,inst){var c=(d.capabilities||[]).filter(function(x){return x.instance===inst;})[0];return c||null;}
+function gvLoad(){
+  if(!gvKey()){gvDraw();return;}
+  GV.err='';gvCall('user/devices').then(function(j){
+    GV.dev=(j.data||[]).filter(function(d){return gvCap(d,'powerSwitch');}).map(function(d){return {sku:d.sku,device:d.device,name:d.deviceName||d.sku,capabilities:d.capabilities};});
+    try{localStorage.setItem('glance-gv',JSON.stringify(GV.dev));}catch(e){}
+    gvDraw();GV.dev.forEach(gvState);
+  }).catch(function(e){GV.err=e.message;gvDraw();});
+}
+function gvState(d){
+  gvCall('device/state',{requestId:'s'+Date.now(),payload:{sku:d.sku,device:d.device}}).then(function(j){
+    var st={};((j.payload||{}).capabilities||[]).forEach(function(c){st[c.instance]=c.state?c.state.value:null;});GV.st[d.device]=st;gvDraw();
+  }).catch(function(){});
+}
+function gvSet(d,inst,val){
+  var c=gvCap(d,inst);if(!c)return Promise.resolve();
+  var st=GV.st[d.device]||(GV.st[d.device]={});st[inst]=val;if(inst!=='powerSwitch')st.powerSwitch=1;
+  return gvCall('device/control',{requestId:'c'+Date.now()+Math.random().toString(36).slice(2,6),payload:{sku:d.sku,device:d.device,capability:{type:c.type,instance:inst,value:val}}}).then(function(){GV.err='';}).catch(function(e){GV.err=e.message;gvDraw();});
+}
+function gvTemp(d,k){var c=gvCap(d,'colorTemperatureK');if(!c)return null;var r=(c.parameters||{}).range||{min:2000,max:9000};return Math.max(r.min,Math.min(r.max,k));}
+function gvScene(name){
+  var cfg={bright:[100,5000,0xffffff],evening:[35,2700,0xffa04a],night:[8,2200,0xff7a2a],off:null}[name];
+  GV.dev.forEach(function(d){
+    var q=Promise.resolve();
+    if(!cfg){q=gvSet(d,'powerSwitch',0);}
+    else{q=gvSet(d,'powerSwitch',1).then(function(){return gvSet(d,'brightness',cfg[0]);}).then(function(){var t=gvTemp(d,cfg[1]);return t?gvSet(d,'colorTemperatureK',t):gvSet(d,'colorRgb',cfg[2]);});}
+    q.then(gvDraw);
+  });
+  gvDraw();
+}
+var GVC=[['Warm','t',2700,'#ffb36b'],['White','t',4500,'#fff4e0'],['Cool','t',6500,'#dbe9ff'],['Red','c',0xff2a1a,'#ff2a1a'],['Orange','c',0xff7a00,'#ff7a00'],['Purple','c',0x8a3cff,'#8a3cff'],['Blue','c',0x2a6bff,'#2a6bff'],['Green','c',0x1fd160,'#1fd160']];
+function gvDraw(){
+  var o=$('gvOut');if(!o)return;
+  if(!gvKey()){o.innerHTML='<div class="sub">Add your Govee API key in Settings to control your lights here.</div>';return;}
+  var h='';
+  if(GV.err)h+='<div class="sub" style="color:#e8742c;margin-bottom:10px">'+(GV.err==='worker'||GV.err==='blocked'?'Govee blocks direct calls from the browser. Update your Cloudflare worker with the new code (Govee route) and it will work.':GV.err==='key'?'Govee rejected the API key. Check it in Settings.':GV.err==='limit'?'Govee rate limit reached. Try again in a minute.':'Could not reach Govee: '+esc(GV.err))+'</div>';
+  if(!GV.dev.length){o.innerHTML=h+'<div class="sub">'+(GV.err?'':'Loading your lights...')+'</div>';return;}
+  h+='<div class="gvs"><button type="button" class="ghost" data-gs="bright">Bright</button><button type="button" class="ghost" data-gs="evening">Evening</button><button type="button" class="ghost" data-gs="night">Night</button><button type="button" class="ghost" data-gs="off">Off</button></div>';
+  h+=GV.dev.map(function(d,i){var st=GV.st[d.device]||{},on=st.powerSwitch===1,b=st.brightness,off=st.online===false;
+    var r=(gvCap(d,'brightness')||{}).parameters;r=r&&r.range?r.range:{min:1,max:100};
+    var x='<div class="gvd"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><b>'+esc(d.name)+'</b><div class="sub">'+(off?'Offline':st.powerSwitch===undefined?'...':on?'On'+(b!=null?' &middot; '+b+'%':''):'Off')+'</div></div><button type="button" class="sw'+(on?' on':'')+'" data-gp="'+i+'" aria-label="Toggle '+esc(d.name)+'"></button></div>';
+    if(on){if(gvCap(d,'brightness'))x+='<input type="range" class="gvr" data-gb="'+i+'" min="'+r.min+'" max="'+r.max+'" value="'+(b||r.max)+'">';
+      x+='<div class="gvc">'+GVC.filter(function(c){return c[1]==='t'?gvCap(d,'colorTemperatureK'):gvCap(d,'colorRgb');}).map(function(c,k){return '<button type="button" data-gc="'+i+'" data-k="'+GVC.indexOf(c)+'"><i style="background:'+c[3]+'"></i>'+c[0]+'</button>';}).join('')+'</div>';}
+    return x+'</div>';}).join('');
+  o.innerHTML=h;
+}
+$('gvOut').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-gs')){gvScene(b.getAttribute('data-gs'));return;}
+  if(b.hasAttribute('data-gp')){var d=GV.dev[+b.getAttribute('data-gp')],st=GV.st[d.device]||{};gvSet(d,'powerSwitch',st.powerSwitch===1?0:1).then(gvDraw);gvDraw();return;}
+  if(b.hasAttribute('data-gc')){var d2=GV.dev[+b.getAttribute('data-gc')],c=GVC[+b.getAttribute('data-k')];if(c[1]==='t')gvSet(d2,'colorTemperatureK',gvTemp(d2,c[2]));else gvSet(d2,'colorRgb',c[2]);return;}
+});
+$('gvOut').addEventListener('change',function(e){var t=e.target;if(t.hasAttribute('data-gb')){var d=GV.dev[+t.getAttribute('data-gb')];gvSet(d,'brightness',+t.value).then(gvDraw);}});
+$('gvRef').addEventListener('click',gvLoad);
+$('gkey').value=S.gkey||'';var gvT=0;$('gkey').addEventListener('input',function(){S.gkey=this.value.trim();save();clearTimeout(gvT);GV.mode=null;GV.dev=[];gvT=setTimeout(gvLoad,800);});
+gvLoad();setInterval(function(){if(!document.hidden&&gvKey())GV.dev.forEach(gvState);},300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&gvKey()&&GV.dev.length)GV.dev.forEach(gvState);});
 function futClosed(){
   try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});
   var h=+p.hour%24,w=p.weekday;return w==='Sat'||(w==='Fri'&&h>=17)||(w==='Sun'&&h<18);}catch(e){return false;}
