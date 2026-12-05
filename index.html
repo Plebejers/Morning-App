@@ -161,6 +161,9 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .gvfx button{display:block;width:100%;text-align:left;background:none!important;color:var(--tx)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:11px 2px;margin:0;font:500 15px inherit;box-shadow:none!important;text-transform:none;letter-spacing:0}
 .gvfx button:first-child{border-top:0!important}
 .gvfx .gvh{margin:12px 0 2px}
+.gvadj{width:auto!important;min-height:34px;padding:0 14px!important;margin:0;border-radius:999px!important;background:none!important;color:var(--tx)!important;border:1px solid var(--line)!important;font:700 11px 'Space Mono',monospace;box-shadow:none!important;letter-spacing:.04em;text-transform:uppercase}
+.gvadj.on{background:var(--tx)!important;color:var(--bg)!important;border-color:var(--tx)!important}
+:root[data-style] .gvadj{font-family:inherit;text-transform:none;letter-spacing:0;font-size:13px}
 .gvs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .gvs button{width:auto;flex:1;min-height:40px;padding:0 10px;margin:0}
 
@@ -541,7 +544,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 187</div>
+  <div class="sub" style="margin-top:12px">build 188</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -922,7 +925,7 @@ function gvScene(name){
   gvDraw();
 }
 var GVC=[['Warm','t',2700,'#ffb36b'],['White','t',4500,'#fff4e0'],['Cool','t',6500,'#dbe9ff'],['Red','c',0xff2a1a,'#ff2a1a'],['Orange','c',0xff7a00,'#ff7a00'],['Purple','c',0x8a3cff,'#8a3cff'],['Blue','c',0x2a6bff,'#2a6bff'],['Green','c',0x1fd160,'#1fd160']];
-var GVE=false,GVALL=false,GVX={},GVHS={},GVFX={},GVSC={},GVQ={};
+var GVE=false,GVALL=false,GVA={},GVX={},GVHS={},GVFX={},GVSC={},GVQ={};
 var GVSW=[['Pink',0xff4fa3,'#ff4fa3'],['Coral',0xff6f61,'#ff6f61'],['Yellow',0xffd400,'#ffd400'],['Teal',0x00c2b2,'#00c2b2'],['Ice',0xa8e6ff,'#a8e6ff'],['Lavender',0xb39bff,'#b39bff']];
 function hsv(h,sv){var c=sv,x=c*(1-Math.abs((h/60)%2-1)),m=1-c,r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];}
 function rgbInt(a){return (a[0]<<16)+(a[1]<<8)+a[2];}
@@ -931,15 +934,16 @@ function gvById(id){return GV.dev.filter(function(d){return d.device===id;})[0];
 function gvMembers(g){return g.ids.map(gvById).filter(Boolean);}
 function gvRow(key,name,sub,on,b,devs){
   var hasB=devs.some(function(d){return gvCap(d,'brightness');}),hasT=devs.some(function(d){return gvCap(d,'colorTemperatureK');}),hasC=devs.some(function(d){return gvCap(d,'colorRgb');});
-  var x='<div class="gvd"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><b>'+esc(name)+'</b><div class="sub">'+sub+'</div></div><button type="button" class="sw'+(on?' on':'')+'" data-gp="'+key+'" aria-label="Toggle '+esc(name)+'"></button></div>';
+  var x='<div class="gvd"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><b>'+esc(name)+'</b><div class="sub">'+sub+'</div></div><div style="display:flex;align-items:center;gap:10px;flex:none">'+(hasC||hasT?'<button type="button" class="gvadj'+(GVA[key]?' on':'')+'" data-gadj="'+key+'">'+(GVA[key]?'Done':'Adjust')+'</button>':'')+'<button type="button" class="sw'+(on?' on':'')+'" data-gp="'+key+'" aria-label="Toggle '+esc(name)+'"></button></div></div>';
   x+='<div style="'+(on?'':'opacity:.55')+'">';{if(hasB)x+='<input type="range" class="gvr" data-gb="'+key+'" min="1" max="100" value="'+(b||100)+'">';
-    x+='<div class="gvc">'+GVC.filter(function(c){return c[1]==='t'?hasT:hasC;}).map(function(c){return '<button type="button" data-gc="'+key+'" data-k="'+GVC.indexOf(c)+'"><i style="background:'+c[3]+'"></i>'+c[0]+'</button>';}).join('')+(devs.length===1&&(gvCap(devs[0],'lightScene')||gvCap(devs[0],'diyScene'))?'<button type="button" data-gfx="'+key+'"><i style="background:radial-gradient(circle,#fff,#ff8fd8 45%,#7a5cff)"></i>'+(GVFX[key]?'Hide effects':'Effects')+'</button>':'')+(hasC||hasT?'<button type="button" data-gmore="'+key+'"><i style="background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></i>'+(GVX[key]?'Less':'More')+'</button>':'')+'</div>';
+    if(GVA[key]){x+='<div class="gvc">'+GVC.filter(function(c){return c[1]==='t'?hasT:hasC;}).map(function(c){return '<button type="button" data-gc="'+key+'" data-k="'+GVC.indexOf(c)+'"><i style="background:'+c[3]+'"></i>'+c[0]+'</button>';}).join('')+(devs.length===1&&(gvCap(devs[0],'lightScene')||gvCap(devs[0],'diyScene'))?'<button type="button" data-gfx="'+key+'"><i style="background:radial-gradient(circle,#fff,#ff8fd8 45%,#7a5cff)"></i>'+(GVFX[key]?'Hide effects':'Effects')+'</button>':'')+(hasC||hasT?'<button type="button" data-gmore="'+key+'"><i style="background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></i>'+(GVX[key]?'Less':'More')+'</button>':'')+'</div>';
     if(GVFX[key]&&devs.length===1)x+=gvFxPanel(key,devs[0]);
     if(GVX[key]){var hs=GVHS[key]||(GVHS[key]={h:330,s:1});var pv=hsv(hs.h,hs.s);
       x+='<div class="gvx">'+(hasC?'<div class="gvc" style="margin-top:0">'+GVSW.map(function(c,k){return '<button type="button" data-gsw="'+key+'" data-k="'+k+'"><i style="background:'+c[2]+'"></i>'+c[0]+'</button>';}).join('')+'</div>'
         +'<div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="sub">Any colour</span><span class="gvpv" style="background:rgb('+pv.join(',')+')"></span></div><input type="range" class="gvhue" data-ghue="'+key+'" min="0" max="359" value="'+hs.h+'">'
         +'<div class="sub" style="margin-top:8px">Softness</div><input type="range" data-gsat="'+key+'" min="15" max="100" value="'+Math.round(hs.s*100)+'" style="background:linear-gradient(90deg,#fff,rgb('+hsv(hs.h,1).join(',')+'))">':'')
         +(hasT?'<div class="sub" style="margin-top:8px">White: warm to cool</div><input type="range" class="gvwrm" data-gwrm="'+key+'" min="2000" max="9000" step="100" value="4500">':'')+'</div>';}}
+  }
   return x+'</div></div>';
 }
 function gvLoadScenes(d){
@@ -1001,6 +1005,7 @@ $('gvOut').addEventListener('click',function(e){
   if(b.hasAttribute('data-gadd')){G.push({n:'',ids:[]});gvDraw();return;}
   if(b.hasAttribute('data-gdel')){G.splice(+b.getAttribute('data-gdel'),1);save();gvDraw();return;}
   if(b.hasAttribute('data-gh')){var hid=S.gvh=S.gvh||[],id=b.getAttribute('data-gh'),k=hid.indexOf(id);if(k>=0)hid.splice(k,1);else hid.push(id);save();b.classList.toggle('on');return;}
+  if(b.hasAttribute('data-gadj')){var ak=b.getAttribute('data-gadj');GVA[ak]=!GVA[ak];if(!GVA[ak]){GVX[ak]=false;GVFX[ak]=false;}gvDraw();return;}
   if(b.hasAttribute('data-gfx')){var fk=b.getAttribute('data-gfx');GVFX[fk]=!GVFX[fk];gvDraw();return;}
   if(b.hasAttribute('data-gfs')){var dd=gvTargets(b.getAttribute('data-gfs'))[0],sc2=GVSC[dd.device],tt=b.getAttribute('data-t'),op=(tt==='diy'?sc2.diy:sc2.light)[+b.getAttribute('data-k')];
     var cap=gvCap(dd,tt==='diy'?'diyScene':'lightScene');if(cap&&op){var st=GV.st[dd.device]||(GV.st[dd.device]={});st.powerSwitch=1;gvCall('device/control',{requestId:'f'+Date.now(),payload:{sku:dd.sku,device:dd.device,capability:{type:cap.type,instance:cap.instance,value:op.value}}}).then(function(){GV.err='';}).catch(function(e){GV.err=e.message;gvDraw();});
