@@ -633,7 +633,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 190</div>
+  <div class="sub" style="margin-top:12px">build 191</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -1052,11 +1052,11 @@ function gvFxPanel(key,d){
   if(sc.loading)return x+'<div class="sub">Loading effects...</div></div>';
   if(sc.err)return x+'<div class="sub" style="color:#e8742c">'+(sc.err==='bad govee request'||sc.err==='worker'?'Update your Cloudflare worker (same steps as before) to load effects.':'Could not load effects: '+esc(sc.err))+'</div></div>';
   var q=(GVQ[key]||'').toLowerCase(),f=function(o){return !q||o.name.toLowerCase().indexOf(q)>=0;};
-  var diy=sc.diy.filter(f),light=sc.light.filter(f),lim=q?60:24;
+  var diy=sc.diy.filter(f),light=sc.light.filter(f);
   x+='<input type="text" data-gq="'+key+'" placeholder="Search '+(sc.light.length+sc.diy.length)+' effects" value="'+esc(GVQ[key]||'')+'" style="width:100%;margin:0">';
   x+='<div class="gvfx">';
   if(diy.length)x+='<div class="gvh">Your DIY</div>'+diy.map(function(o){return '<button type="button" data-gfs="'+key+'" data-t="diy" data-k="'+sc.diy.indexOf(o)+'">'+esc(o.name)+'</button>';}).join('');
-  if(light.length)x+=(diy.length?'<div class="gvh">Govee effects</div>':'')+light.slice(0,lim).map(function(o){return '<button type="button" data-gfs="'+key+'" data-t="light" data-k="'+sc.light.indexOf(o)+'">'+esc(o.name)+'</button>';}).join('')+(light.length>lim?'<div class="sub" style="padding:10px 0">'+(light.length-lim)+' more. Search to find them.</div>':'');
+  if(light.length)x+=(diy.length?'<div class="gvh">Govee effects</div>':'')+light.map(function(o){return '<button type="button" data-gfs="'+key+'" data-t="light" data-k="'+sc.light.indexOf(o)+'">'+esc(o.name)+'</button>';}).join('');
   if(!diy.length&&!light.length)x+='<div class="sub" style="padding:10px 0">'+(q?'No effects match.':'This light has no effects through Govee\'s API.')+'</div>';
   return x+'</div></div>';
 }
