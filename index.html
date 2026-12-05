@@ -321,6 +321,91 @@ body,.card,#tabs{transition:background-color .3s ease,color .3s ease}
 :root[data-style] .sw{background:var(--line)!important;border-radius:16px!important;box-shadow:none!important}
 :root[data-style] .sw.on{background:var(--tx)!important}
 :root[data-style="bloom"] .sw.on{background:var(--bl)!important}
+/* riso style */
+:root[data-style="riso"]{--rs:#ff4f9a;--rst:#fff;--rs2:#ff4f9a}
+:root[data-style="riso"]:not([data-theme]),:root[data-style="riso"][data-theme="dark"]{--bg:#151a3d;--card:#1c2250;--card2:#262d63;--line:#3a4290;--tx:#f6efe2;--mu:#a9a6d6;--dim:#3a4290;--bgt:#151a3d;--rs:#ff5aa0;--rst:#151a3d;--rs2:#ffd23f}
+@media (prefers-color-scheme:light){:root[data-style="riso"]:not([data-theme]){--bg:#f3ede1;--card:#faf6ee;--card2:#ece4d4;--line:#1f2f8a;--tx:#1f2f8a;--mu:#5d66a8;--dim:#cfc6b4;--bgt:#f3ede1;--rs:#ff4f9a;--rst:#fff;--rs2:#ff4f9a}}
+:root[data-style="riso"][data-theme="pink"]{--rs:#1f2f8a;--rst:#fff;--rs2:#1f2f8a}
+:root[data-style="riso"][data-theme="maroon"]{--rs:#ffb000;--rst:#2a0a12;--rs2:#ffb000}
+:root[data-style="riso"][data-theme="green"]{--rs:#ff6a3d;--rst:#fff;--rs2:#ff6a3d}
+:root[data-style="riso"][data-theme="blue"]{--rs:#ff4f9a;--rst:#fff;--rs2:#ff4f9a}
+:root[data-style="riso"][data-theme="light"]{--bg:#f3ede1;--card:#faf6ee;--card2:#ece4d4;--line:#1f2f8a;--tx:#1f2f8a;--mu:#5d66a8;--dim:#cfc6b4;--bgt:#f3ede1;--rs:#ff4f9a;--rst:#fff;--rs2:#ff4f9a}
+:root[data-style="riso"] body{font-size:16px}
+:root[data-style="riso"] *:not(#rdText):not(#rdText *):not(#mqT):not(#mqSaved>div>div:first-child):not(svg *){font-family:'Space Grotesk',system-ui,sans-serif!important;text-transform:none;letter-spacing:0}
+:root[data-style="riso"] .card{border:2px solid var(--line);border-radius:6px}
+:root[data-style="riso"] .card h2{font-size:38px;font-weight:600;line-height:1;letter-spacing:-.03em;margin-bottom:14px;text-transform:uppercase}
+:root[data-style="riso"] .st{font-size:26px;font-weight:600;letter-spacing:-.01em}
+:root[data-style="riso"] #clock{font-size:84px;font-weight:600;letter-spacing:-.05em}
+:root[data-style="riso"] #wtemp,:root[data-style="riso"] .big{font-weight:300;letter-spacing:-.02em}
+:root[data-style="riso"] .hr .d,:root[data-style="riso"] .mst b,:root[data-style="riso"] .mdr button b,:root[data-style="riso"] .rt .r b,:root[data-style="riso"] .rdn,:root[data-style="riso"] .rdt{font-weight:600;letter-spacing:-.01em}
+:root[data-style="riso"] .sub,:root[data-style="riso"] .hr .h,:root[data-style="riso"] .hr .p{font-size:14px}
+:root[data-style="riso"] .row>label{font-size:13px}
+:root[data-style="riso"] h1{font-size:13px}
+:root[data-style="riso"] h1:before{display:none}
+:root[data-style="riso"] button,:root[data-style="riso"] .btn,:root[data-style="riso"] .mkb{background:var(--rs);color:var(--rst);font-size:16px;font-weight:600;border-radius:4px;border:2px solid var(--tx)}
+:root[data-style="riso"] button.ghost,:root[data-style="riso"] .btn.ghost{background:transparent;color:var(--rs);border:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rs) 45%,transparent)}
+:root[data-style="riso"] button.sm{font-size:15px}
+:root[data-style="riso"] #rtBtns button.ghost{box-shadow:none}
+:root[data-style="riso"] #arr button,:root[data-style="riso"] .mdr button,:root[data-style="riso"] .rng button,:root[data-style="riso"] #rtBtns button.ghost{background:var(--card2);color:var(--tx);border:0;border-radius:4px;font-weight:600}
+:root[data-style="riso"] #arr button.on,:root[data-style="riso"] .mdr button.on,:root[data-style="riso"] .rng button.on,:root[data-style="riso"] .edit .sm.on,:root[data-style="riso"] #rdBar button.on,:root[data-style="riso"] #rtBtns button.on,:root[data-style="riso"] .thm2 .th.on,:root[data-style="riso"] #thm .th.on{background:var(--rs);color:var(--rst);border-color:var(--rs)}
+:root[data-style="riso"] .thm2 .th,:root[data-style="riso"] #thm .th{border-radius:10px;font-weight:500;border:0;background:var(--card2)}
+:root[data-style="riso"] input,:root[data-style="riso"] select,:root[data-style="riso"] textarea{border-radius:4px;border:2px solid var(--line);font-size:17px}
+:root[data-style="riso"] #tabs{border:2px solid var(--line);border-radius:6px;padding:3px;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+:root[data-style="riso"] #tabs .tab{font-size:12px;font-weight:600;padding:9px 0}
+:root[data-style="riso"] #tabs .tab.on{color:var(--rst)}
+:root[data-style="riso"] #pill{background:var(--rs);border-radius:9px;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/6)}
+:root[data-style="riso"] .alert{background:var(--rs);color:var(--rst);border-radius:4px;border:2px solid var(--tx)}
+:root[data-style="riso"] li.step{border-bottom:1px solid var(--line)}
+:root[data-style="riso"] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.55%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%27.18%27/%3E%3C/svg%3E")}
+:root[data-style="riso"] .card h2,:root[data-style="riso"] #clock{text-shadow:2px 1.5px 0 color-mix(in srgb,var(--rs2) 75%,transparent)}
+:root[data-style="riso"] .card{box-shadow:4px 4px 0 var(--rs)}
+:root[data-style="riso"] #tstrip .tab{color:var(--tx)!important}
+:root[data-style="riso"] .sw:not(.on),:root[data-style="swiss"] .sw:not(.on){background:var(--dim)!important}
+:root[data-style="riso"] .sw.on{background:var(--rs)!important}
+:root[data-style="riso"] .gvr{accent-color:var(--rs)}
+/* swiss style */
+:root[data-style="swiss"]{--sz:#ff3b1f;--szt:#fff}
+:root[data-style="swiss"]:not([data-theme]),:root[data-style="swiss"][data-theme="dark"]{--bg:#0c0c0c;--card:#0c0c0c;--card2:#1a1a1a;--line:#f2f2f2;--tx:#f2f2f2;--mu:#8a8a8a;--dim:#2a2a2a;--bgt:#0c0c0c;--sz:#ff3b1f;--szt:#fff}
+@media (prefers-color-scheme:light){:root[data-style="swiss"]:not([data-theme]){--bg:#ffffff;--card:#ffffff;--card2:#f1f1f1;--line:#111;--tx:#111;--mu:#777;--dim:#e2e2e2;--bgt:#ffffff;--sz:#ff3b1f;--szt:#fff}}
+:root[data-style="swiss"][data-theme="pink"]{--sz:#e8306f;--szt:#fff}
+:root[data-style="swiss"][data-theme="maroon"]{--sz:#ff3b1f;--szt:#fff}
+:root[data-style="swiss"][data-theme="green"]{--sz:#00a650;--szt:#fff}
+:root[data-style="swiss"][data-theme="blue"]{--sz:#0047ff;--szt:#fff}
+:root[data-style="swiss"][data-theme="light"]{--bg:#ffffff;--card:#ffffff;--card2:#f1f1f1;--line:#111;--tx:#111;--mu:#777;--dim:#e2e2e2;--bgt:#ffffff;--sz:#ff3b1f;--szt:#fff}
+:root[data-style="swiss"] body{background-image:none;font-size:17px}
+:root[data-style="swiss"] *:not(#rdText):not(#rdText *):not(#mqT):not(#mqSaved>div>div:first-child):not(svg *){font-family:Inter,-apple-system,system-ui,sans-serif!important;text-transform:none;letter-spacing:0}
+:root[data-style="swiss"] .card{border:0;border-radius:0;box-shadow:none;padding-left:4px;padding-right:4px}
+:root[data-style="swiss"] .card h2{font-size:48px;font-weight:700;line-height:.95;letter-spacing:-.05em;margin-bottom:16px}
+:root[data-style="swiss"] .st{font-size:24px;font-weight:700;letter-spacing:-.03em}
+:root[data-style="swiss"] #clock{font-size:96px;font-weight:700;letter-spacing:-.06em}
+:root[data-style="swiss"] #wtemp,:root[data-style="swiss"] .big{font-weight:300;letter-spacing:-.02em}
+:root[data-style="swiss"] .hr .d,:root[data-style="swiss"] .mst b,:root[data-style="swiss"] .mdr button b,:root[data-style="swiss"] .rt .r b,:root[data-style="swiss"] .rdn,:root[data-style="swiss"] .rdt{font-weight:600;letter-spacing:-.01em}
+:root[data-style="swiss"] .sub{color:var(--mu)}:root[data-style="swiss"] .sub,:root[data-style="swiss"] .hr .h,:root[data-style="swiss"] .hr .p{font-size:14px}
+:root[data-style="swiss"] .row>label{font-size:13px}
+:root[data-style="swiss"] h1{font-size:13px}
+:root[data-style="swiss"] h1:before{display:none}
+:root[data-style="swiss"] button,:root[data-style="swiss"] .btn,:root[data-style="swiss"] .mkb{background:var(--sz);color:var(--szt);font-size:16px;font-weight:600;border-radius:0}
+:root[data-style="swiss"] button.ghost,:root[data-style="swiss"] .btn.ghost{background:transparent;color:var(--sz);border:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sz) 45%,transparent)}
+:root[data-style="swiss"] button.sm{font-size:15px}
+:root[data-style="swiss"] #rtBtns button.ghost{box-shadow:none}
+:root[data-style="swiss"] #arr button,:root[data-style="swiss"] .mdr button,:root[data-style="swiss"] .rng button,:root[data-style="swiss"] #rtBtns button.ghost{background:var(--card2);color:var(--tx);border:0;border-radius:0;font-weight:600}
+:root[data-style="swiss"] #arr button.on,:root[data-style="swiss"] .mdr button.on,:root[data-style="swiss"] .rng button.on,:root[data-style="swiss"] .edit .sm.on,:root[data-style="swiss"] #rdBar button.on,:root[data-style="swiss"] #rtBtns button.on,:root[data-style="swiss"] .thm2 .th.on,:root[data-style="swiss"] #thm .th.on{background:var(--sz);color:var(--szt);border-color:var(--sz)}
+:root[data-style="swiss"] .thm2 .th,:root[data-style="swiss"] #thm .th{border-radius:0;font-weight:500;border:0;background:var(--card2)}
+:root[data-style="swiss"] input,:root[data-style="swiss"] select,:root[data-style="swiss"] textarea{border-radius:0;font-size:17px}
+:root[data-style="swiss"] #tabs{border:0;border-bottom:3px solid var(--tx);border-radius:0;padding:3px;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+:root[data-style="swiss"] #tabs .tab{font-size:12px;font-weight:600;padding:9px 0}
+:root[data-style="swiss"] #tabs .tab.on{color:var(--szt)}
+:root[data-style="swiss"] #pill{background:var(--sz);border-radius:9px;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/6)}
+:root[data-style="swiss"] .alert{background:var(--sz);color:var(--szt);border-radius:0}
+:root[data-style="swiss"] li.step{border-bottom:1px solid var(--line)}
+:root[data-style="swiss"] .card{border-top:3px solid var(--tx)!important}
+:root[data-style="swiss"] .card h2:before{content:'';display:block;width:14px;height:14px;background:var(--sz);margin-bottom:12px}
+:root[data-style="swiss"] #tstrip .tab{color:var(--tx)!important;text-transform:uppercase;letter-spacing:.04em}
+:root[data-style="swiss"] .sw{border-radius:0!important}.swiss-x{}
+:root[data-style="swiss"] .sw:after{border-radius:0}
+:root[data-style="swiss"] .sw.on{background:var(--sz)!important}
+:root[data-style="swiss"] .gvr{accent-color:var(--sz)}
+:root[data-style="swiss"] .gvc button,:root[data-style="swiss"] .gvm button,:root[data-style="swiss"] .gvadj{border-radius:0!important}
 /* Material You style */
 :root[data-style="material"]{--mp:#e3e3e3;--mpt:#1c1c1c;--msc:#3d3d3d;--msct:#f0f0f0}
 :root[data-style="material"]:not([data-theme]),:root[data-style="material"][data-theme="dark"]{--bg:#0f0f0f;--card:#1c1c1c;--card2:#2a2a2a;--line:#444;--tx:#e8e8e8;--mu:#b0b0b0;--dim:#444;--bgt:#0f0f0f;--mp:#e3e3e3;--mpt:#1c1c1c;--msc:#3d3d3d;--msct:#f0f0f0}
@@ -518,7 +603,7 @@ html:not(.boot) body{animation:bootin .32s ease}
 <section class="card" id="setupCard">
   <h2 style="margin-bottom:20px">Setup</h2>
   <div class="sub slb">Style</div>
-  <div id="sty" class="thm2"><div class="th" data-s=""><i style="background:#000;box-shadow:inset 0 0 0 3px #000,inset 0 0 0 4px #fff"></i>Nothing</div><div class="th" data-s="ios"><i style="background:#0a84ff"></i>iOS</div><div class="th" data-s="material"><i style="background:#7f7f7f"></i>Material</div><div class="th" data-s="bloom"><i style="background:#e0508a"></i>Bloom</div></div>
+  <div id="sty" class="thm2"><div class="th" data-s=""><i style="background:#000;box-shadow:inset 0 0 0 3px #000,inset 0 0 0 4px #fff"></i>Nothing</div><div class="th" data-s="ios"><i style="background:#0a84ff"></i>iOS</div><div class="th" data-s="material"><i style="background:#7f7f7f"></i>Material</div><div class="th" data-s="bloom"><i style="background:#e0508a"></i>Bloom</div><div class="th" data-s="riso"><i style="background:linear-gradient(135deg,#ff4f9a 50%,#1f2f8a 50%)"></i>Riso</div><div class="th" data-s="swiss"><i style="background:#ff3b1f;border-radius:0"></i>Swiss</div></div>
   <div class="sub slb">Color</div>
   <div id="thm"><div class="th" data-t=""><i style="background:linear-gradient(90deg,#000 50%,#fff 50%)"></i>Auto</div><div class="th" data-t="light"><i style="background:#fff"></i>White</div><div class="th" data-t="dark"><i style="background:#000"></i>Black</div><div class="th" data-t="pink"><i style="background:#f6c9d8"></i>Pink</div><div class="th" data-t="maroon"><i style="background:#6b1428"></i>Maroon</div><div class="th" data-t="green"><i style="background:#14513a"></i>Green</div><div class="th" data-t="blue"><i style="background:#1d4fb8"></i>Blue</div></div>
   <div class="row">
@@ -548,7 +633,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 189</div>
+  <div class="sub" style="margin-top:12px">build 190</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
