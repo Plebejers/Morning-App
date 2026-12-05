@@ -164,6 +164,10 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .gvadj{width:auto!important;min-height:34px;padding:0 14px!important;margin:0;border-radius:999px!important;background:none!important;color:var(--tx)!important;border:1px solid var(--line)!important;font:700 11px 'Space Mono',monospace;box-shadow:none!important;letter-spacing:.04em;text-transform:uppercase}
 .gvadj.on{background:var(--tx)!important;color:var(--bg)!important;border-color:var(--tx)!important}
 :root[data-style] .gvadj{font-family:inherit;text-transform:none;letter-spacing:0;font-size:13px}
+.gvo{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);background:var(--card)}
+.gvo:first-child{border-top:0}
+.gvo.drag{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:12px;position:relative;z-index:2}
+.gvhd{display:flex;align-items:center;justify-content:center;width:40px;height:36px;flex:none;color:var(--mu);touch-action:none;cursor:grab}
 .gvs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .gvs button{width:auto;flex:1;min-height:40px;padding:0 10px;margin:0}
 
@@ -544,7 +548,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 188</div>
+  <div class="sub" style="margin-top:12px">build 189</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -899,7 +903,7 @@ function gvLoad(){
   GV.err='';GV.loaded=false;gvDraw();gvCall('user/devices').then(function(j){
     var all=Array.isArray(j.data)?j.data:(j.data&&j.data.devices)||[];GV.raw=all.map(function(d){return (d.deviceName||d.sku)+' ('+d.sku+')';});GV.loaded=true;
     GV.dev=all.filter(function(d){return gvCap(d,'powerSwitch');}).map(function(d){return {sku:d.sku,device:d.device,name:d.deviceName||d.sku,grp:/group/i.test(d.sku||'')||/group/i.test(d.type||''),capabilities:d.capabilities};});
-    try{localStorage.setItem('glance-gv',JSON.stringify(GV.dev));}catch(e){}
+    gvOrder();try{localStorage.setItem('glance-gv',JSON.stringify(GV.dev));}catch(e){}
     gvDraw();GV.dev.forEach(gvState);
   }).catch(function(e){GV.err=e.message;GV.loaded=true;gvDraw();});
 }
@@ -930,6 +934,7 @@ var GVSW=[['Pink',0xff4fa3,'#ff4fa3'],['Coral',0xff6f61,'#ff6f61'],['Yellow',0xf
 function hsv(h,sv){var c=sv,x=c*(1-Math.abs((h/60)%2-1)),m=1-c,r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];}
 function rgbInt(a){return (a[0]<<16)+(a[1]<<8)+a[2];}
 function gvGroups(){return (S.gvg=S.gvg||[]);}
+function gvOrder(){var o=S.gvo||[];GV.dev.sort(function(a,b){var x=o.indexOf(a.device),y=o.indexOf(b.device);return (x<0?999:x)-(y<0?999:y);});}
 function gvById(id){return GV.dev.filter(function(d){return d.device===id;})[0];}
 function gvMembers(g){return g.ids.map(gvById).filter(Boolean);}
 function gvRow(key,name,sub,on,b,devs){
@@ -981,6 +986,7 @@ function gvDraw(){
   if(GVE){
     h+='<div class="sub">Name each group and tap the lights that belong in it. A light can be in more than one group.</div>';
     h+=G.map(function(g,gi){return '<div class="gvd gvg"><input type="text" data-gn="'+gi+'" value="'+esc(g.n)+'" placeholder="Group name"><div class="gvm">'+GV.dev.map(function(d){return '<button type="button" class="'+(g.ids.indexOf(d.device)>=0?'on':'')+'" data-gm="'+gi+'|'+esc(d.device)+'">'+esc(d.name)+'</button>';}).join('')+'</div><button type="button" class="ghost sm" data-gdel="'+gi+'">Delete group</button></div>';}).join('');
+    h+='<div class="gvh">Order</div><div class="sub" style="margin-bottom:6px">Drag the handle to reorder your lights.</div><div id="gvOrd">'+GV.dev.map(function(d){return '<div class="gvo" data-oid="'+esc(d.device)+'"><span class="gvhd noswipe" aria-label="Drag"><svg width="18" height="14" viewBox="0 0 18 14"><rect y="1" width="18" height="2" rx="1" fill="currentColor"/><rect y="6" width="18" height="2" rx="1" fill="currentColor"/><rect y="11" width="18" height="2" rx="1" fill="currentColor"/></svg></span><span>'+esc(d.name)+(d.grp?' (Govee group)':'')+'</span></div>';}).join('')+'</div>';
     var hid=S.gvh||[];h+='<div class="gvh">Show on Home</div><div class="sub" style="margin-bottom:8px">Tap to hide or show. Items marked Govee group come from groups made in the Govee app.</div><div class="gvm">'+GV.dev.map(function(d){return '<button type="button" class="'+(hid.indexOf(d.device)<0?'on':'')+'" data-gh="'+esc(d.device)+'">'+esc(d.name)+(d.grp?' (Govee group)':'')+'</button>';}).join('')+'</div>';
     h+='<div class="gvs" style="margin-top:12px"><button type="button" class="ghost" data-gadd="1">+ New group</button><button type="button" data-gdone="1">Done</button></div>';
     o.innerHTML=h;return;
@@ -994,13 +1000,13 @@ function gvDraw(){
   if(G.length)h+='<div class="gvh">'+(GVALL?'All lights':'Other lights')+'</div>';
   h+=list.map(function(x){var d=x[0],st=GV.st[d.device]||{},on=st.powerSwitch===1,b=st.brightness;return gvRow(x[1],d.name+(d.grp?' (Govee group)':''),st.online===false?'Offline':st.powerSwitch===undefined?'...':on?'On'+(b!=null?' &middot; <span class="gvp">'+b+'%</span>':''):'Off',on,b,[d]);}).join('');
   if(!list.length&&G.length&&!GVALL)h+='<div class="sub">All your lights are in groups.</div>';
-  h+='<div class="gvs" style="margin-top:14px">'+(G.length?'<button type="button" class="ghost" data-gall="1">'+(GVALL?'Hide grouped lights':'Show all lights')+'</button>':'')+'<button type="button" class="ghost" data-gedit="1">'+(G.length?'Edit groups':'Make a group')+'</button></div>'+((S.gvh||[]).length?'<div class="sub" style="margin-top:8px">'+(S.gvh||[]).length+' hidden. Edit groups to show them again.</div>':'');
+  h+='<div class="gvs" style="margin-top:14px">'+(G.length?'<button type="button" class="ghost" data-gall="1">'+(GVALL?'Hide grouped lights':'Show all lights')+'</button>':'')+'<button type="button" class="ghost" data-gedit="1">Edit lights</button></div>'+((S.gvh||[]).length?'<div class="sub" style="margin-top:8px">'+(S.gvh||[]).length+' hidden. Edit lights to show them again.</div>':'');
   o.innerHTML=h;
 }
 $('gvOut').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var G=gvGroups();
   if(b.hasAttribute('data-gs')){gvScene(b.getAttribute('data-gs'));return;}
-  if(b.hasAttribute('data-gedit')){GVE=true;if(!G.length)G.push({n:'',ids:[]});gvDraw();return;}
+  if(b.hasAttribute('data-gedit')){GVE=true;gvDraw();return;}
   if(b.hasAttribute('data-gdone')){GVE=false;S.gvg=G.filter(function(g){return g.ids.length;}).map(function(g,i){return {n:g.n||('Group '+(i+1)),ids:g.ids};});save();gvDraw();return;}
   if(b.hasAttribute('data-gadd')){G.push({n:'',ids:[]});gvDraw();return;}
   if(b.hasAttribute('data-gdel')){G.splice(+b.getAttribute('data-gdel'),1);save();gvDraw();return;}
@@ -1023,6 +1029,14 @@ $('gvOut').addEventListener('input',function(e){var t=e.target;
 $('gvOut').addEventListener('change',function(e){var t=e.target;
   if(t.hasAttribute('data-ghue')||t.hasAttribute('data-gsat')){var k3=t.getAttribute('data-ghue')||t.getAttribute('data-gsat'),hs3=GVHS[k3];var v=rgbInt(hsv(hs3.h,hs3.s));gvTargets(k3).forEach(function(d){if(gvCap(d,'colorRgb'))gvSet(d,'colorRgb',v);});return;}
   if(t.hasAttribute('data-gwrm')){var kv=+t.value;gvTargets(t.getAttribute('data-gwrm')).forEach(function(d){var tt=gvTemp(d,kv);if(tt)gvSet(d,'colorTemperatureK',tt);});return;}if(t.hasAttribute('data-gb')){gvTargets(t.getAttribute('data-gb')).forEach(function(d){if(gvCap(d,'brightness'))gvSet(d,'brightness',+t.value).then(gvDraw);});}});
+
+(function(){var drag=null,sy=0;
+  document.addEventListener('pointerdown',function(e){var h=e.target.closest&&e.target.closest('.gvhd');if(!h)return;var row=h.closest('.gvo');if(!row)return;e.preventDefault();drag=row;sy=e.clientY;row.classList.add('drag');try{h.setPointerCapture(e.pointerId);}catch(x){}});
+  document.addEventListener('pointermove',function(e){if(!drag)return;e.preventDefault();var box=drag.parentNode,rows=[].slice.call(box.children);drag.style.transform='translateY('+(e.clientY-sy)+'px)';
+    var mid=e.clientY;for(var i=0;i<rows.length;i++){var r=rows[i];if(r===drag)continue;var b=r.getBoundingClientRect();if(mid>b.top&&mid<b.bottom){var before=mid<b.top+b.height/2;var ref=before?r:r.nextSibling;if(ref!==drag&&ref!==drag.nextSibling){var b0=drag.getBoundingClientRect().top;box.insertBefore(drag,ref);var b1=drag.getBoundingClientRect().top;sy+=b1-b0;drag.style.transform='translateY('+(e.clientY-sy)+'px)';}break;}}},{passive:false});
+  function end(){if(!drag)return;drag.classList.remove('drag');drag.style.transform='';S.gvo=[].map.call(drag.parentNode.children,function(r){return r.getAttribute('data-oid');});save();gvOrder();try{localStorage.setItem('glance-gv',JSON.stringify(GV.dev));}catch(x){}drag=null;}
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+})();
 $('gvRef').addEventListener('click',gvLoad);
 $('gkey').value=S.gkey||'';var gvT=0;$('gkey').addEventListener('input',function(){S.gkey=this.value.trim();save();clearTimeout(gvT);GV.mode=null;GV.dev=[];gvT=setTimeout(gvLoad,800);});
 gvLoad();setInterval(function(){if(!document.hidden&&gvKey())GV.dev.forEach(gvState);},300000);
