@@ -541,7 +541,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 186</div>
+  <div class="sub" style="margin-top:12px">build 187</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -932,7 +932,7 @@ function gvMembers(g){return g.ids.map(gvById).filter(Boolean);}
 function gvRow(key,name,sub,on,b,devs){
   var hasB=devs.some(function(d){return gvCap(d,'brightness');}),hasT=devs.some(function(d){return gvCap(d,'colorTemperatureK');}),hasC=devs.some(function(d){return gvCap(d,'colorRgb');});
   var x='<div class="gvd"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><b>'+esc(name)+'</b><div class="sub">'+sub+'</div></div><button type="button" class="sw'+(on?' on':'')+'" data-gp="'+key+'" aria-label="Toggle '+esc(name)+'"></button></div>';
-  if(on){if(hasB)x+='<input type="range" class="gvr" data-gb="'+key+'" min="1" max="100" value="'+(b||100)+'">';
+  x+='<div style="'+(on?'':'opacity:.55')+'">';{if(hasB)x+='<input type="range" class="gvr" data-gb="'+key+'" min="1" max="100" value="'+(b||100)+'">';
     x+='<div class="gvc">'+GVC.filter(function(c){return c[1]==='t'?hasT:hasC;}).map(function(c){return '<button type="button" data-gc="'+key+'" data-k="'+GVC.indexOf(c)+'"><i style="background:'+c[3]+'"></i>'+c[0]+'</button>';}).join('')+(devs.length===1&&(gvCap(devs[0],'lightScene')||gvCap(devs[0],'diyScene'))?'<button type="button" data-gfx="'+key+'"><i style="background:radial-gradient(circle,#fff,#ff8fd8 45%,#7a5cff)"></i>'+(GVFX[key]?'Hide effects':'Effects')+'</button>':'')+(hasC||hasT?'<button type="button" data-gmore="'+key+'"><i style="background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></i>'+(GVX[key]?'Less':'More')+'</button>':'')+'</div>';
     if(GVFX[key]&&devs.length===1)x+=gvFxPanel(key,devs[0]);
     if(GVX[key]){var hs=GVHS[key]||(GVHS[key]={h:330,s:1});var pv=hsv(hs.h,hs.s);
@@ -940,7 +940,7 @@ function gvRow(key,name,sub,on,b,devs){
         +'<div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="sub">Any colour</span><span class="gvpv" style="background:rgb('+pv.join(',')+')"></span></div><input type="range" class="gvhue" data-ghue="'+key+'" min="0" max="359" value="'+hs.h+'">'
         +'<div class="sub" style="margin-top:8px">Softness</div><input type="range" data-gsat="'+key+'" min="15" max="100" value="'+Math.round(hs.s*100)+'" style="background:linear-gradient(90deg,#fff,rgb('+hsv(hs.h,1).join(',')+'))">':'')
         +(hasT?'<div class="sub" style="margin-top:8px">White: warm to cool</div><input type="range" class="gvwrm" data-gwrm="'+key+'" min="2000" max="9000" step="100" value="4500">':'')+'</div>';}}
-  return x+'</div>';
+  return x+'</div></div>';
 }
 function gvLoadScenes(d){
   if(GVSC[d.device])return;GVSC[d.device]={loading:1,light:[],diy:[]};
