@@ -157,6 +157,10 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .gvhue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
 .gvwrm{background:linear-gradient(90deg,#ffa54f,#fff1dc,#cfe0ff)}
 .gvpv{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;border:1px solid var(--line)}
+.gvfx{max-height:300px;overflow-y:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.gvfx button{display:block;width:100%;text-align:left;background:none!important;color:var(--tx)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:11px 2px;margin:0;font:500 15px inherit;box-shadow:none!important;text-transform:none;letter-spacing:0}
+.gvfx button:first-child{border-top:0!important}
+.gvfx .gvh{margin:12px 0 2px}
 .gvs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .gvs button{width:auto;flex:1;min-height:40px;padding:0 10px;margin:0}
 
@@ -537,7 +541,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 185</div>
+  <div class="sub" style="margin-top:12px">build 186</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -884,7 +888,7 @@ function gvCall(path,body){
   function via(){var px=stkPx();if(!px)return Promise.reject(new Error('blocked'));GV.step='via your worker';var h2={'Content-Type':'application/json','X-Govee-Key':gvKey()};return to(fetch(px+'/govee/'+path,{method:o.method,headers:h2,body:o.body}));}
   function direct(){GV.step='directly';h['Govee-API-Key']=gvKey();return to(fetch('https://openapi.api.govee.com/router/api/v1/'+path,o));}
   var p=GV.mode==='proxy'?via():direct().catch(function(e){if(e.message==='timeout')throw e;GV.mode='proxy';return via();});
-  return p.then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t);}catch(e){}if((r.status===404&&j.error==='not found')||(r.status===400&&j.error==='bad ticker'))throw new Error('worker');if(r.status===401)throw new Error('key');if(r.status===429)throw new Error('limit');if(!r.ok||(j.code&&j.code!==200))throw new Error(j.message||j.msg||('HTTP '+r.status));return j;});});
+  return p.then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t);}catch(e){}if((r.status===404&&j.error==='not found')||(r.status===400&&(j.error==='bad ticker'||j.error==='bad govee request')))throw new Error('worker');if(r.status===401)throw new Error('key');if(r.status===429)throw new Error('limit');if(!r.ok||(j.code&&j.code!==200))throw new Error(j.message||j.msg||('HTTP '+r.status));return j;});});
 }
 function gvCap(d,inst){var c=(d.capabilities||[]).filter(function(x){return x.instance===inst;})[0];return c||null;}
 function gvLoad(){
@@ -918,7 +922,7 @@ function gvScene(name){
   gvDraw();
 }
 var GVC=[['Warm','t',2700,'#ffb36b'],['White','t',4500,'#fff4e0'],['Cool','t',6500,'#dbe9ff'],['Red','c',0xff2a1a,'#ff2a1a'],['Orange','c',0xff7a00,'#ff7a00'],['Purple','c',0x8a3cff,'#8a3cff'],['Blue','c',0x2a6bff,'#2a6bff'],['Green','c',0x1fd160,'#1fd160']];
-var GVE=false,GVALL=false,GVX={},GVHS={};
+var GVE=false,GVALL=false,GVX={},GVHS={},GVFX={},GVSC={},GVQ={};
 var GVSW=[['Pink',0xff4fa3,'#ff4fa3'],['Coral',0xff6f61,'#ff6f61'],['Yellow',0xffd400,'#ffd400'],['Teal',0x00c2b2,'#00c2b2'],['Ice',0xa8e6ff,'#a8e6ff'],['Lavender',0xb39bff,'#b39bff']];
 function hsv(h,sv){var c=sv,x=c*(1-Math.abs((h/60)%2-1)),m=1-c,r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];}
 function rgbInt(a){return (a[0]<<16)+(a[1]<<8)+a[2];}
@@ -929,13 +933,38 @@ function gvRow(key,name,sub,on,b,devs){
   var hasB=devs.some(function(d){return gvCap(d,'brightness');}),hasT=devs.some(function(d){return gvCap(d,'colorTemperatureK');}),hasC=devs.some(function(d){return gvCap(d,'colorRgb');});
   var x='<div class="gvd"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><b>'+esc(name)+'</b><div class="sub">'+sub+'</div></div><button type="button" class="sw'+(on?' on':'')+'" data-gp="'+key+'" aria-label="Toggle '+esc(name)+'"></button></div>';
   if(on){if(hasB)x+='<input type="range" class="gvr" data-gb="'+key+'" min="1" max="100" value="'+(b||100)+'">';
-    x+='<div class="gvc">'+GVC.filter(function(c){return c[1]==='t'?hasT:hasC;}).map(function(c){return '<button type="button" data-gc="'+key+'" data-k="'+GVC.indexOf(c)+'"><i style="background:'+c[3]+'"></i>'+c[0]+'</button>';}).join('')+(hasC||hasT?'<button type="button" data-gmore="'+key+'"><i style="background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></i>'+(GVX[key]?'Less':'More')+'</button>':'')+'</div>';
+    x+='<div class="gvc">'+GVC.filter(function(c){return c[1]==='t'?hasT:hasC;}).map(function(c){return '<button type="button" data-gc="'+key+'" data-k="'+GVC.indexOf(c)+'"><i style="background:'+c[3]+'"></i>'+c[0]+'</button>';}).join('')+(devs.length===1&&(gvCap(devs[0],'lightScene')||gvCap(devs[0],'diyScene'))?'<button type="button" data-gfx="'+key+'"><i style="background:radial-gradient(circle,#fff,#ff8fd8 45%,#7a5cff)"></i>'+(GVFX[key]?'Hide effects':'Effects')+'</button>':'')+(hasC||hasT?'<button type="button" data-gmore="'+key+'"><i style="background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)"></i>'+(GVX[key]?'Less':'More')+'</button>':'')+'</div>';
+    if(GVFX[key]&&devs.length===1)x+=gvFxPanel(key,devs[0]);
     if(GVX[key]){var hs=GVHS[key]||(GVHS[key]={h:330,s:1});var pv=hsv(hs.h,hs.s);
       x+='<div class="gvx">'+(hasC?'<div class="gvc" style="margin-top:0">'+GVSW.map(function(c,k){return '<button type="button" data-gsw="'+key+'" data-k="'+k+'"><i style="background:'+c[2]+'"></i>'+c[0]+'</button>';}).join('')+'</div>'
         +'<div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="sub">Any colour</span><span class="gvpv" style="background:rgb('+pv.join(',')+')"></span></div><input type="range" class="gvhue" data-ghue="'+key+'" min="0" max="359" value="'+hs.h+'">'
         +'<div class="sub" style="margin-top:8px">Softness</div><input type="range" data-gsat="'+key+'" min="15" max="100" value="'+Math.round(hs.s*100)+'" style="background:linear-gradient(90deg,#fff,rgb('+hsv(hs.h,1).join(',')+'))">':'')
         +(hasT?'<div class="sub" style="margin-top:8px">White: warm to cool</div><input type="range" class="gvwrm" data-gwrm="'+key+'" min="2000" max="9000" step="100" value="4500">':'')+'</div>';}}
   return x+'</div>';
+}
+function gvLoadScenes(d){
+  if(GVSC[d.device])return;GVSC[d.device]={loading:1,light:[],diy:[]};
+  function opts(j,inst){var o=[];(((j||{}).payload||{}).capabilities||[]).forEach(function(c){if(c.instance===inst)o=o.concat(((c.parameters||{}).options)||[]);});return o;}
+  var st=gvCap(d,'lightScene');var pre=st&&st.parameters&&st.parameters.options||[];
+  var body={requestId:'sc'+Date.now(),payload:{sku:d.sku,device:d.device}};
+  Promise.all([gvCall('device/scenes',body).then(function(j){return opts(j,'lightScene');}).catch(function(e){GVSC[d.device].err=e.message;return [];}),
+    gvCap(d,'diyScene')?gvCall('device/diy-scenes',body).then(function(j){return opts(j,'diyScene');}).catch(function(){return [];}):Promise.resolve([])]).then(function(r){
+    var seen={},light=pre.concat(r[0]).filter(function(o){if(seen[o.name])return false;seen[o.name]=1;return true;});
+    GVSC[d.device]={light:light,diy:r[1],err:(!light.length&&!r[1].length)?GVSC[d.device].err:null};gvDraw();});
+}
+function gvFxPanel(key,d){
+  var sc=GVSC[d.device];if(!sc){gvLoadScenes(d);sc=GVSC[d.device];}
+  var x='<div class="gvx">';
+  if(sc.loading)return x+'<div class="sub">Loading effects...</div></div>';
+  if(sc.err)return x+'<div class="sub" style="color:#e8742c">'+(sc.err==='bad govee request'||sc.err==='worker'?'Update your Cloudflare worker (same steps as before) to load effects.':'Could not load effects: '+esc(sc.err))+'</div></div>';
+  var q=(GVQ[key]||'').toLowerCase(),f=function(o){return !q||o.name.toLowerCase().indexOf(q)>=0;};
+  var diy=sc.diy.filter(f),light=sc.light.filter(f),lim=q?60:24;
+  x+='<input type="text" data-gq="'+key+'" placeholder="Search '+(sc.light.length+sc.diy.length)+' effects" value="'+esc(GVQ[key]||'')+'" style="width:100%;margin:0">';
+  x+='<div class="gvfx">';
+  if(diy.length)x+='<div class="gvh">Your DIY</div>'+diy.map(function(o){return '<button type="button" data-gfs="'+key+'" data-t="diy" data-k="'+sc.diy.indexOf(o)+'">'+esc(o.name)+'</button>';}).join('');
+  if(light.length)x+=(diy.length?'<div class="gvh">Govee effects</div>':'')+light.slice(0,lim).map(function(o){return '<button type="button" data-gfs="'+key+'" data-t="light" data-k="'+sc.light.indexOf(o)+'">'+esc(o.name)+'</button>';}).join('')+(light.length>lim?'<div class="sub" style="padding:10px 0">'+(light.length-lim)+' more. Search to find them.</div>':'');
+  if(!diy.length&&!light.length)x+='<div class="sub" style="padding:10px 0">'+(q?'No effects match.':'This light has no effects through Govee\'s API.')+'</div>';
+  return x+'</div></div>';
 }
 function gvTargets(key){var k=String(key);if(k.charAt(0)==='g'){var g=gvGroups()[+k.slice(1)];return g?gvMembers(g):[];}var d=GV.dev[+k];return d?[d]:[];}
 function gvDraw(){
@@ -972,6 +1001,10 @@ $('gvOut').addEventListener('click',function(e){
   if(b.hasAttribute('data-gadd')){G.push({n:'',ids:[]});gvDraw();return;}
   if(b.hasAttribute('data-gdel')){G.splice(+b.getAttribute('data-gdel'),1);save();gvDraw();return;}
   if(b.hasAttribute('data-gh')){var hid=S.gvh=S.gvh||[],id=b.getAttribute('data-gh'),k=hid.indexOf(id);if(k>=0)hid.splice(k,1);else hid.push(id);save();b.classList.toggle('on');return;}
+  if(b.hasAttribute('data-gfx')){var fk=b.getAttribute('data-gfx');GVFX[fk]=!GVFX[fk];gvDraw();return;}
+  if(b.hasAttribute('data-gfs')){var dd=gvTargets(b.getAttribute('data-gfs'))[0],sc2=GVSC[dd.device],tt=b.getAttribute('data-t'),op=(tt==='diy'?sc2.diy:sc2.light)[+b.getAttribute('data-k')];
+    var cap=gvCap(dd,tt==='diy'?'diyScene':'lightScene');if(cap&&op){var st=GV.st[dd.device]||(GV.st[dd.device]={});st.powerSwitch=1;gvCall('device/control',{requestId:'f'+Date.now(),payload:{sku:dd.sku,device:dd.device,capability:{type:cap.type,instance:cap.instance,value:op.value}}}).then(function(){GV.err='';}).catch(function(e){GV.err=e.message;gvDraw();});
+      [].forEach.call(b.parentNode.querySelectorAll('button'),function(x){x.style.fontWeight='';});b.style.fontWeight='700';}return;}
   if(b.hasAttribute('data-gmore')){var mk=b.getAttribute('data-gmore');GVX[mk]=!GVX[mk];gvDraw();return;}
   if(b.hasAttribute('data-gsw')){var sw=GVSW[+b.getAttribute('data-k')];gvTargets(b.getAttribute('data-gsw')).forEach(function(d){gvSet(d,'colorRgb',sw[1]);});return;}
   if(b.hasAttribute('data-gall')){GVALL=!GVALL;gvDraw();return;}
@@ -980,6 +1013,7 @@ $('gvOut').addEventListener('click',function(e){
   if(b.hasAttribute('data-gc')){var c=GVC[+b.getAttribute('data-k')];gvTargets(b.getAttribute('data-gc')).forEach(function(d){if(c[1]==='t'){var t=gvTemp(d,c[2]);if(t)gvSet(d,'colorTemperatureK',t);else gvSet(d,'colorRgb',c[3]==='#ffb36b'?0xffb36b:0xfff4e0);}else gvSet(d,'colorRgb',c[2]);});return;}
 });
 $('gvOut').addEventListener('input',function(e){var t=e.target;
+  if(t.hasAttribute('data-gq')){var qk=t.getAttribute('data-gq');GVQ[qk]=t.value;var pos=t.selectionStart;gvDraw();var ni=document.querySelector('[data-gq="'+qk+'"]');if(ni){ni.focus();try{ni.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.hasAttribute('data-ghue')||t.hasAttribute('data-gsat')){var k2=t.getAttribute('data-ghue')||t.getAttribute('data-gsat'),hs=GVHS[k2]||(GVHS[k2]={h:330,s:1});if(t.hasAttribute('data-ghue'))hs.h=+t.value;else hs.s=t.value/100;var box=t.closest('.gvx'),pv=box.querySelector('.gvpv');if(pv)pv.style.background='rgb('+hsv(hs.h,hs.s).join(',')+')';var st2=box.querySelector('[data-gsat]');if(st2)st2.style.background='linear-gradient(90deg,#fff,rgb('+hsv(hs.h,1).join(',')+'))';return;}if(t.hasAttribute('data-gb')){var sp=t.closest('.gvd').querySelector('.gvp');if(sp)sp.textContent=t.value+'%';else{var sb=t.closest('.gvd').querySelector('.sub');if(sb&&!/%/.test(sb.textContent))sb.innerHTML+=' &middot; <span class="gvp">'+t.value+'%</span>';}}if(t.hasAttribute('data-gn')){gvGroups()[+t.getAttribute('data-gn')].n=t.value;save();}});
 $('gvOut').addEventListener('change',function(e){var t=e.target;
   if(t.hasAttribute('data-ghue')||t.hasAttribute('data-gsat')){var k3=t.getAttribute('data-ghue')||t.getAttribute('data-gsat'),hs3=GVHS[k3];var v=rgbInt(hsv(hs3.h,hs3.s));gvTargets(k3).forEach(function(d){if(gvCap(d,'colorRgb'))gvSet(d,'colorRgb',v);});return;}

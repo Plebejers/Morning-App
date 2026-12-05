@@ -7,9 +7,9 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type, X-Govee-Key',
   'Content-Type': 'application/json'
 };
-// Govee: /govee/user/devices, /govee/device/state, /govee/device/control
+// Govee: /govee/user/devices, /govee/device/state|control|scenes|diy-scenes
 // The API key is sent by the app in X-Govee-Key; it is never stored here.
-const GOVEE = ['user/devices', 'device/state', 'device/control'];
+const GOVEE = /^(user|device)\/[a-z-]+$/;
 export default {
   async fetch(req) {
     const u = new URL(req.url);
@@ -17,7 +17,7 @@ export default {
     if (u.pathname.startsWith('/govee/')) {
       const p = u.pathname.slice(7);
       const key = req.headers.get('X-Govee-Key') || '';
-      if (!GOVEE.includes(p) || !key) return new Response('{"error":"bad govee request"}', { status: 400, headers: CORS });
+      if (!GOVEE.test(p) || !key) return new Response('{"error":"bad govee request"}', { status: 400, headers: CORS });
       const r = await fetch('https://openapi.api.govee.com/router/api/v1/' + p, {
         method: req.method === 'POST' ? 'POST' : 'GET',
         headers: { 'Govee-API-Key': key, 'Content-Type': 'application/json' },
