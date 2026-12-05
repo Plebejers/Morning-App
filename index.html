@@ -478,7 +478,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 178</div>
+  <div class="sub" style="margin-top:12px">build 179</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -816,24 +816,26 @@ $('pfSh').addEventListener('input',pfIn);$('pfAv').addEventListener('input',pfIn
 drawPf();
 
 /* Govee lights */
-var GV={dev:[],st:{},err:'',mode:null,busy:{}};
+var GV={dev:[],st:{},err:'',mode:null,busy:{},loaded:false,raw:[],step:''};
 try{GV.dev=JSON.parse(localStorage.getItem('glance-gv')||'[]');}catch(e){}
 function gvKey(){return (S.gkey||'').trim();}
 function gvCall(path,body){
   var h={'Content-Type':'application/json'},o={method:body?'POST':'GET',headers:h};if(body)o.body=JSON.stringify(body);
-  function via(){var px=stkPx();if(!px)return Promise.reject(new Error('blocked'));var h2={'Content-Type':'application/json','X-Govee-Key':gvKey()};return fetch(px+'/govee/'+path,{method:o.method,headers:h2,body:o.body});}
-  function direct(){h['Govee-API-Key']=gvKey();return fetch('https://openapi.api.govee.com/router/api/v1/'+path,o);}
-  var p=GV.mode==='proxy'?via():direct().catch(function(){GV.mode='proxy';return via();});
-  return p.then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t);}catch(e){}if(r.status===404&&j.error==='not found')throw new Error('worker');if(r.status===401)throw new Error('key');if(r.status===429)throw new Error('limit');if(!r.ok||(j.code&&j.code!==200))throw new Error(j.message||j.msg||('HTTP '+r.status));return j;});});
+  function to(pr){return Promise.race([pr,new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'));},12000);})]);}
+  function via(){var px=stkPx();if(!px)return Promise.reject(new Error('blocked'));GV.step='via your worker';var h2={'Content-Type':'application/json','X-Govee-Key':gvKey()};return to(fetch(px+'/govee/'+path,{method:o.method,headers:h2,body:o.body}));}
+  function direct(){GV.step='directly';h['Govee-API-Key']=gvKey();return to(fetch('https://openapi.api.govee.com/router/api/v1/'+path,o));}
+  var p=GV.mode==='proxy'?via():direct().catch(function(e){if(e.message==='timeout')throw e;GV.mode='proxy';return via();});
+  return p.then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t);}catch(e){}if((r.status===404&&j.error==='not found')||(r.status===400&&j.error==='bad ticker'))throw new Error('worker');if(r.status===401)throw new Error('key');if(r.status===429)throw new Error('limit');if(!r.ok||(j.code&&j.code!==200))throw new Error(j.message||j.msg||('HTTP '+r.status));return j;});});
 }
 function gvCap(d,inst){var c=(d.capabilities||[]).filter(function(x){return x.instance===inst;})[0];return c||null;}
 function gvLoad(){
   if(!gvKey()){gvDraw();return;}
-  GV.err='';gvCall('user/devices').then(function(j){
-    GV.dev=(j.data||[]).filter(function(d){return gvCap(d,'powerSwitch');}).map(function(d){return {sku:d.sku,device:d.device,name:d.deviceName||d.sku,capabilities:d.capabilities};});
+  GV.err='';GV.loaded=false;gvDraw();gvCall('user/devices').then(function(j){
+    var all=Array.isArray(j.data)?j.data:(j.data&&j.data.devices)||[];GV.raw=all.map(function(d){return (d.deviceName||d.sku)+' ('+d.sku+')';});GV.loaded=true;
+    GV.dev=all.filter(function(d){return gvCap(d,'powerSwitch');}).map(function(d){return {sku:d.sku,device:d.device,name:d.deviceName||d.sku,capabilities:d.capabilities};});
     try{localStorage.setItem('glance-gv',JSON.stringify(GV.dev));}catch(e){}
     gvDraw();GV.dev.forEach(gvState);
-  }).catch(function(e){GV.err=e.message;gvDraw();});
+  }).catch(function(e){GV.err=e.message;GV.loaded=true;gvDraw();});
 }
 function gvState(d){
   gvCall('device/state',{requestId:'s'+Date.now(),payload:{sku:d.sku,device:d.device}}).then(function(j){
@@ -862,7 +864,8 @@ function gvDraw(){
   if(!gvKey()){o.innerHTML='<div class="sub">Add your Govee API key in Settings to control your lights here.</div>';return;}
   var h='';
   if(GV.err)h+='<div class="sub" style="color:#e8742c;margin-bottom:10px">'+(GV.err==='worker'||GV.err==='blocked'?'Govee blocks direct calls from the browser. Update your Cloudflare worker with the new code (Govee route) and it will work.':GV.err==='key'?'Govee rejected the API key. Check it in Settings.':GV.err==='limit'?'Govee rate limit reached. Try again in a minute.':'Could not reach Govee: '+esc(GV.err))+'</div>';
-  if(!GV.dev.length){o.innerHTML=h+'<div class="sub">'+(GV.err?'':'Loading your lights...')+'</div>';return;}
+  if(GV.err==='timeout')h='<div class="sub" style="color:#e8742c;margin-bottom:10px">Govee did not answer ('+GV.step+'). Check your connection and tap Refresh.</div>';
+  if(!GV.dev.length){o.innerHTML=h+'<div class="sub">'+(GV.err?'':!GV.loaded?'Asking Govee for your lights...':GV.raw.length?'Govee found '+GV.raw.length+' device'+(GV.raw.length>1?'s':'')+', but none can be controlled through its API: '+esc(GV.raw.join(', '))+'. These models may not be supported yet.':'Govee says this account has no devices. Is the key from the same Govee account as your lights?')+'</div>';return;}
   h+='<div class="gvs"><button type="button" class="ghost" data-gs="bright">Bright</button><button type="button" class="ghost" data-gs="evening">Evening</button><button type="button" class="ghost" data-gs="night">Night</button><button type="button" class="ghost" data-gs="off">Off</button></div>';
   h+=GV.dev.map(function(d,i){var st=GV.st[d.device]||{},on=st.powerSwitch===1,b=st.brightness,off=st.online===false;
     var r=(gvCap(d,'brightness')||{}).parameters;r=r&&r.range?r.range:{min:1,max:100};
