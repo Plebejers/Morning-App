@@ -141,7 +141,7 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .sw{display:block;flex:none;width:54px!important;height:32px;min-height:0;border-radius:16px;background:var(--line);position:relative;border:0;padding:0!important;margin:0;box-shadow:none}
 .sw:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--mu);transition:transform .2s}
 .sw.on{background:var(--tx)}.sw.on:after{transform:translateX(22px);background:var(--bg)}
-.gvr{width:100%;margin:12px 0 4px;accent-color:var(--tx);height:28px}
+.gvr{width:100%;margin:12px 0 4px;accent-color:var(--tx);height:36px;touch-action:none}
 .gvc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .gvc button{width:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:none;color:var(--tx);border:1px solid var(--line);font:700 11px 'Space Mono',monospace;margin:0;box-shadow:none}
 .gvc button i{width:14px;height:14px;border-radius:50%;display:inline-block}
@@ -483,7 +483,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 180</div>
+  <div class="sub" style="margin-top:12px">build 181</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -1394,6 +1394,7 @@ if(S.lat!==null||S.city)loadWeather();else useLocation();
   var down=false,lock=null,sx=0,sy=0,sp=0,pid=0,smp=[],rq=0;
   pager.addEventListener('pointerdown',function(e){
     if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(e.target.closest&&e.target.closest('input[type=range],.noswipe'))return;
     cancelAnimationFrame(raf);cancelAnimationFrame(rq);rq=0;down=true;lock=null;sx=e.clientX;sy=e.clientY;sp=pos;pid=e.pointerId;smp=[{t:e.timeStamp,x:e.clientX}];
   });
   pager.addEventListener('pointermove',function(e){
