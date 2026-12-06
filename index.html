@@ -141,7 +141,7 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .sw{display:block;flex:none;width:54px!important;height:32px;min-height:0;border-radius:16px;background:var(--line);position:relative;border:0;padding:0!important;margin:0;box-shadow:none}
 .sw:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--mu);transition:transform .2s}
 .sw.on{background:var(--tx)}.sw.on:after{transform:translateX(22px);background:var(--bg)}
-.gvr{width:100%;margin:12px 0 4px;accent-color:var(--tx);height:36px;touch-action:none}
+.gvr{width:100%;margin:12px 0 4px;accent-color:var(--tx);height:36px;touch-action:pan-y}
 .gvc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .gvc button{width:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:none;color:var(--tx);border:1px solid var(--line);font:700 11px 'Space Mono',monospace;margin:0;box-shadow:none}
 .gvc button i{width:14px;height:14px;border-radius:50%;display:inline-block}
@@ -151,7 +151,7 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .gvm button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .gvh{font:400 10px 'Space Mono',monospace;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 4px}
 .gvx{margin-top:10px;padding:12px;border-radius:16px;background:var(--card2)}
-.gvx input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;margin:10px 0 4px;touch-action:none;outline:0}
+.gvx input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:7px;margin:10px 0 4px;touch-action:pan-y;outline:0}
 .gvx input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.25);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .gvx input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid rgba(0,0,0,.25)}
 .gvhue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
@@ -653,7 +653,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 192</div>
+  <div class="sub" style="margin-top:12px">build 193</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -1143,6 +1143,17 @@ $('gvOut').addEventListener('change',function(e){var t=e.target;
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 })();
 
+
+/* Ignore accidental slider touches while scrolling: only a deliberate sideways drag counts */
+(function(){var st=null;
+  function isR(t){return t&&t.tagName==='INPUT'&&t.type==='range'&&t.closest('#gvOut,#scOut');}
+  document.addEventListener('pointerdown',function(e){if(isR(e.target))st={el:e.target,v:e.target.value,x:e.clientX,y:e.clientY,dx:0,dy:0};},true);
+  document.addEventListener('pointermove',function(e){if(st){st.dx=Math.max(st.dx,Math.abs(e.clientX-st.x));st.dy=Math.max(st.dy,Math.abs(e.clientY-st.y));}},true);
+  function bad(){return st&&(st.dx<12||st.dy>st.dx);}
+  function revert(t){t.value=st.v;var d=t.closest('.gvd');var sp=d&&d.querySelector('.gvp');if(sp)sp.textContent=st.v+'%';t.dispatchEvent(new Event('input',{bubbles:true}));}
+  document.addEventListener('change',function(e){if(isR(e.target)&&st&&st.el===e.target&&bad()){e.stopImmediatePropagation();revert(e.target);}st=null;},true);
+  document.addEventListener('pointercancel',function(){if(st&&st.el){st.el.value=st.v;}st=null;},true);
+})();
 /* Light schedules (run by the Cloudflare worker) */
 function segc(a,v,names){return '<div class="seg">'+names.map(function(n,i){return '<button type="button" class="'+(v===i?'on':'')+'" data-a="'+a+'" data-i="'+i+'">'+n+'</button>';}).join('')+'</div>';}
 var SC={list:(S.gsc||[]),log:[],sunset:null,err:'',ed:null,loaded:false,msg:''};
