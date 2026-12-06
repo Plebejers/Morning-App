@@ -168,6 +168,22 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .gvo:first-child{border-top:0}
 .gvo.drag{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:12px;position:relative;z-index:2}
 .gvhd{display:flex;align-items:center;justify-content:center;width:40px;height:36px;flex:none;color:var(--mu);touch-action:none;cursor:grab}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;width:auto;border:0;background:none;border-radius:999px;min-height:38px;margin:0;padding:0;font:700 12px 'Space Mono',monospace;color:var(--mu);box-shadow:none}
+.seg button.on{background:var(--tx);color:var(--bg)}
+:root[data-style] .seg button{background:none!important;color:var(--mu)!important;font-family:inherit;box-shadow:none!important}
+:root[data-style] .seg button.on{background:var(--tx)!important;color:var(--bg)!important}
+.scr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.scr:first-child{border-top:0}
+.scr .sct{font:400 26px/1 NDot,monospace}
+:root[data-style] .scr .sct{font-family:inherit;font-weight:600;font-size:22px}
+.scf .lbl2{font:400 10px 'Space Mono',monospace;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 8px}
+.scf input[type=time],.scf select{width:100%}
+.scd{display:flex;gap:6px}
+.scd button{flex:1;width:auto;min-height:40px;padding:0;margin:0;border-radius:999px;background:none;color:var(--tx);border:1px solid var(--line);font:700 12px 'Space Mono',monospace;box-shadow:none}
+.scd button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+:root[data-style] .scd button{background:none!important;color:var(--tx)!important;border:1px solid var(--line)!important;font-family:inherit}
+:root[data-style] .scd button.on{background:var(--tx)!important;color:var(--bg)!important}
 .gvs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .gvs button{width:auto;flex:1;min-height:40px;padding:0 10px;margin:0}
 
@@ -518,6 +534,10 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="row" style="display:flex;align-items:center;justify-content:space-between"><h2>Lights</h2><button type="button" class="ghost sm" id="gvRef">Refresh</button></div>
   <div id="gvOut"></div>
 </section>
+<section class="card">
+  <h2>Schedules</h2>
+  <div id="scOut"></div>
+</section>
 </div></div>
 <div class="pg"><div class="in">
 <section class="card">
@@ -633,7 +653,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 191</div>
+  <div class="sub" style="margin-top:12px">build 192</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -1122,7 +1142,83 @@ $('gvOut').addEventListener('change',function(e){var t=e.target;
   function end(){if(!drag)return;drag.classList.remove('drag');drag.style.transform='';S.gvo=[].map.call(drag.parentNode.children,function(r){return r.getAttribute('data-oid');});save();gvOrder();try{localStorage.setItem('glance-gv',JSON.stringify(GV.dev));}catch(x){}drag=null;}
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 })();
-$('gvRef').addEventListener('click',gvLoad);
+
+/* Light schedules (run by the Cloudflare worker) */
+function segc(a,v,names){return '<div class="seg">'+names.map(function(n,i){return '<button type="button" class="'+(v===i?'on':'')+'" data-a="'+a+'" data-i="'+i+'">'+n+'</button>';}).join('')+'</div>';}
+var SC={list:(S.gsc||[]),log:[],sunset:null,err:'',ed:null,loaded:false,msg:''};
+var DAYN=['S','M','T','W','T','F','S'];
+function scApi(path,o){var px=stkPx();if(!px)return Promise.reject(new Error('noproxy'));o=o||{};o.headers={'Content-Type':'application/json','X-Govee-Key':gvKey()};return fetch(px+path,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;});});}
+function scLoad(){if(!gvKey())return scDraw();scApi('/sched').then(function(j){SC.list=j.s||[];SC.log=j.log||[];SC.sunset=j.sunset;SC.err='';SC.loaded=true;S.gsc=SC.list;save();scDraw();}).catch(function(e){SC.err=e.message;SC.loaded=true;scDraw();});}
+function scSave(){SC.msg='Saving...';scDraw();return scApi('/sched',{method:'PUT',body:JSON.stringify({s:SC.list,lat:43.7,lon:-79.4})}).then(function(){SC.msg='Saved.';SC.err='';S.gsc=SC.list;save();scDraw();setTimeout(function(){SC.msg='';scDraw();},2500);}).catch(function(e){SC.err=e.message;SC.msg='';scDraw();});}
+function hm(m){m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function scWhen(x){if(x.mode==='sunset'){var o=+x.off||0;return 'Sunset'+(o?(o>0?' +':' ')+o+'m':'');}return x.t;}
+function scDays(d){var k=d.slice().sort().join('');return k==='0123456'?'Every day':k==='12345'?'Weekdays':k==='06'?'Weekends':d.slice().sort().map(function(i){return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i];}).join(', ');}
+var SCA={on:'On',off:'Off',bright:'Bright',evening:'Evening',night:'Night',fade:'Fade in'};
+function scWhat(x){var n=(x.tg||[]).map(function(t){return t.name;});var who=n.length>2?n.length+' lights':n.join(' & ');
+  var a=x.act==='fade'?'fade to '+x.b+'% over '+x.dur+' min':x.act==='on'?'on'+(x.b?' at '+x.b+'%':''):SCA[x.act].toLowerCase();return who+': '+a;}
+function scDraw(){
+  var o=$('scOut');if(!o)return;
+  if(!gvKey()){o.innerHTML='<div class="sub">Add your Govee API key in Settings first.</div>';return;}
+  if(!stkPx()){o.innerHTML='<div class="sub">Schedules need your Cloudflare worker URL in Settings (Stock proxy URL).</div>';return;}
+  var h='';
+  if(SC.err)h+='<div class="sub" style="color:#e8742c;margin-bottom:8px">'+(SC.err==='wrong key'?'These schedules belong to a different Govee key.':SC.err==='Failed to fetch'?'Could not reach your worker. Check your connection.':'Schedules error: '+esc(SC.err))+'</div>';
+  if(SC.ed)return o.innerHTML=h+scEditor(),void 0;
+  if(!SC.list.length)h+='<div class="sub">'+(SC.loaded?'No schedules yet. They run on Cloudflare, so they work even when your phone is off.':'Loading...')+'</div>';
+  h+=SC.list.map(function(x,i){return '<div class="scr"><div style="min-width:0;flex:1" data-sce="'+i+'"><div class="sct">'+esc(scWhen(x))+'</div><div class="sub" style="margin-top:4px">'+esc(scDays(x.days))+' &middot; '+esc(scWhat(x))+'</div></div><button type="button" class="sw'+(x.on?' on':'')+'" data-sct="'+i+'" aria-label="Toggle schedule"></button></div>';}).join('');
+  h+='<div class="gvs" style="margin-top:14px"><button type="button" class="ghost" data-scadd="1">+ Add schedule</button></div>';
+  if(SC.msg)h+='<div class="sub">'+esc(SC.msg)+'</div>';
+  var foot=[];if(SC.sunset!=null)foot.push('Sunset today '+hm(SC.sunset));if(SC.log.length){var L=SC.log[0];foot.push('Last run '+esc(L.ts)+(L.ok?'':' (problem: '+esc(L.msg)+')'));}
+  if(foot.length)h+='<div class="sub" style="margin-top:8px">'+foot.join(' &middot; ')+'</div>';
+  o.innerHTML=h;
+}
+function scEditor(){
+  var e=SC.ed,G=gvGroups(),sel=function(id){return e.tg.some(function(t){return t.device===id;});};
+  var h='<div class="scf">';
+  h+='<div class="lbl2" style="margin-top:0">When</div>'+segc('scmode',e.mode==='sunset'?1:0,['Clock time','Sunset']);
+  if(e.mode==='sunset'){h+='<select data-scoff="1" style="margin-top:10px">'+[-90,-60,-45,-30,-15,0,15,30,45,60,90].map(function(v){return '<option value="'+v+'"'+(v===(+e.off||0)?' selected':'')+'>'+(v===0?'At sunset':Math.abs(v)+' min '+(v<0?'before':'after'))+'</option>';}).join('')+'</select>'+(SC.sunset!=null?'<div class="sub" style="margin-top:6px">Today that is '+hm(SC.sunset+(+e.off||0))+'. It follows the seasons automatically.</div>':'');}
+  else h+='<input type="time" data-sctime="1" value="'+esc(e.t)+'" style="margin-top:10px">';
+  h+='<div class="lbl2">Days</div><div class="scd">'+[1,2,3,4,5,6,0].map(function(d){return '<button type="button" class="'+(e.days.indexOf(d)>=0?'on':'')+'" data-scday="'+d+'">'+DAYN[d]+'</button>';}).join('')+'</div>';
+  h+='<div class="gvc" style="margin-top:8px"><button type="button" data-scdq="0123456">Every day</button><button type="button" data-scdq="12345">Weekdays</button><button type="button" data-scdq="06">Weekends</button></div>';
+  h+='<div class="lbl2">Lights</div><div class="gvm">'+G.map(function(g,gi){var m=gvMembers(g),all=m.length&&m.every(function(d){return sel(d.device);});return '<button type="button" class="'+(all?'on':'')+'" data-scg="'+gi+'">'+esc(g.n)+' (group)</button>';}).join('')
+    +GV.dev.filter(function(d){return !d.grp;}).map(function(d){return '<button type="button" class="'+(sel(d.device)?'on':'')+'" data-scl="'+esc(d.device)+'">'+esc(d.name)+'</button>';}).join('')+'</div>';
+  h+='<div class="lbl2">Action</div><div class="gvm">'+Object.keys(SCA).map(function(k){return '<button type="button" class="'+(e.act===k?'on':'')+'" data-sca="'+k+'">'+SCA[k]+'</button>';}).join('')+'</div>';
+  if(e.act==='on'||e.act==='fade'){
+    h+='<div class="sub" style="margin-top:6px">'+(e.act==='fade'?'Fades up from very dim and warm to this brightness and white.':'Brightness')+' <b><span id="scbv">'+e.b+'</span>%</b></div><input type="range" class="gvr" data-scb="1" min="1" max="100" value="'+e.b+'">';
+    h+='<div class="gvc">'+[['Warm',2700],['White',4500],['Cool',6500]].map(function(c){return '<button type="button" style="'+(+e.k===c[1]?'border-color:var(--tx)!important;font-weight:800':'')+'" data-sck="'+c[1]+'">'+c[0]+'</button>';}).join('')+'</div>';
+    if(e.act==='fade')h+='<select data-scdur="1" style="margin-top:10px">'+[5,10,15,20,30,45,60].map(function(v){return '<option value="'+v+'"'+(v===(+e.dur||15)?' selected':'')+'>Over '+v+' minutes</option>';}).join('')+'</select>';
+  }
+  h+='<div class="gvs" style="margin-top:16px"><button type="button" data-scok="1">Save</button><button type="button" class="ghost" data-scx="1">Cancel</button></div>';
+  if(e.i!=null)h+='<div class="gvs"><button type="button" class="ghost" data-scrun="1">Test now</button><button type="button" class="ghost" data-scdel="1">Delete</button></div>';
+  if(SC.msg)h+='<div class="sub">'+esc(SC.msg)+'</div>';
+  return h+'</div>';
+}
+function scTg(d){return {sku:d.sku,device:d.device,name:d.name,ct:!!gvCap(d,'colorTemperatureK')};}
+$('scOut').addEventListener('click',function(ev){
+  var b=ev.target.closest('button,[data-sce]');if(!b)return;var e=SC.ed;
+  if(b.hasAttribute('data-sce')){var x=SC.list[+b.getAttribute('data-sce')];SC.ed=JSON.parse(JSON.stringify(x));SC.ed.i=+b.getAttribute('data-sce');SC.msg='';scDraw();return;}
+  if(b.hasAttribute('data-sct')){var y=SC.list[+b.getAttribute('data-sct')];y.on=!y.on;scDraw();scSave();return;}
+  if(b.hasAttribute('data-scadd')){SC.ed={id:'s'+Date.now().toString(36),on:true,mode:'time',t:'07:00',off:0,days:[1,2,3,4,5],tg:[],act:'fade',b:80,k:4500,dur:15,i:null};SC.msg='';scDraw();return;}
+  if(!e)return;
+  if(b.hasAttribute('data-scmode')){e.mode=+b.getAttribute('data-i')===1?'sunset':'time';}
+  else if(b.hasAttribute('data-i')&&b.getAttribute('data-a')==='scmode'){e.mode=+b.getAttribute('data-i')===1?'sunset':'time';}
+  else if(b.hasAttribute('data-scday')){var d=+b.getAttribute('data-scday'),k=e.days.indexOf(d);if(k>=0)e.days.splice(k,1);else e.days.push(d);}
+  else if(b.hasAttribute('data-scdq')){e.days=b.getAttribute('data-scdq').split('').map(Number);}
+  else if(b.hasAttribute('data-scg')){var m=gvMembers(gvGroups()[+b.getAttribute('data-scg')]),all=m.every(function(d){return e.tg.some(function(t){return t.device===d.device;});});m.forEach(function(d){e.tg=e.tg.filter(function(t){return t.device!==d.device;});if(!all)e.tg.push(scTg(d));});}
+  else if(b.hasAttribute('data-scl')){var id=b.getAttribute('data-scl'),has=e.tg.some(function(t){return t.device===id;});if(has)e.tg=e.tg.filter(function(t){return t.device!==id;});else{var dv=gvById(id);if(dv)e.tg.push(scTg(dv));}}
+  else if(b.hasAttribute('data-sca')){e.act=b.getAttribute('data-sca');}
+  else if(b.hasAttribute('data-sck')){e.k=+b.getAttribute('data-sck');}
+  else if(b.hasAttribute('data-scx')){SC.ed=null;SC.msg='';}
+  else if(b.hasAttribute('data-scok')){if(!e.tg.length){SC.msg='Pick at least one light.';scDraw();return;}if(!e.days.length){SC.msg='Pick at least one day.';scDraw();return;}var i=e.i;delete e.i;if(i==null)SC.list.push(e);else SC.list[i]=e;SC.ed=null;scSave();return;}
+  else if(b.hasAttribute('data-scdel')){if(confirm('Delete this schedule?')){SC.list.splice(e.i,1);SC.ed=null;scSave();}return;}
+  else if(b.hasAttribute('data-scrun')){SC.msg='Running...';scDraw();scApi('/sched/run',{method:'POST',body:JSON.stringify({id:e.id})}).then(function(j){SC.msg=j.ok?'Done: '+j.msg:'Problem: '+j.msg;scDraw();}).catch(function(x){SC.msg=x.message==='not found'?'Save it first, then test.':'Problem: '+x.message;scDraw();});return;}
+  else return;
+  scDraw();
+});
+$('scOut').addEventListener('change',function(ev){var t=ev.target,e=SC.ed;if(!e)return;
+  if(t.hasAttribute('data-sctime'))e.t=t.value||'07:00';else if(t.hasAttribute('data-scoff')){e.off=+t.value;scDraw();}else if(t.hasAttribute('data-scdur'))e.dur=+t.value;else if(t.hasAttribute('data-scb'))e.b=+t.value;});
+$('scOut').addEventListener('input',function(ev){var t=ev.target;if(t.hasAttribute('data-scb')&&SC.ed){SC.ed.b=+t.value;var v=document.getElementById('scbv');if(v)v.textContent=t.value;}});
+scDraw();scLoad();
+$('gvRef').addEventListener('click',function(){gvLoad();scLoad();});
 $('gkey').value=S.gkey||'';var gvT=0;$('gkey').addEventListener('input',function(){S.gkey=this.value.trim();save();clearTimeout(gvT);GV.mode=null;GV.dev=[];gvT=setTimeout(gvLoad,800);});
 gvLoad();setInterval(function(){if(!document.hidden&&gvKey())GV.dev.forEach(gvState);},300000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&gvKey()&&GV.dev.length)GV.dev.forEach(gvState);});

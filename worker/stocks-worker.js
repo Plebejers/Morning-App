@@ -1,45 +1,171 @@
-// Cloudflare Worker: tiny proxy so the app can read Yahoo Finance data.
-// Routes: /chart?s=AAPL&r=1d|5d|1y|5y, /news?s=AAPL, /search?q=apple and /govee/*
+// Cloudflare Worker for Glance.
+// Routes:
+//   /chart?s=AAPL&r=1d|5d|1y|5y, /news?s=AAPL, /search?q=apple   (Yahoo Finance proxy)
+//   /govee/<path>      Govee API pass-through. The key comes from the app in X-Govee-Key.
+//   /sched             GET or PUT light schedules (stored in KV, protected by the Govee key)
+//   /sched/run         POST {id} to run one schedule now (test button)
+// Cron trigger (every minute) runs due schedules.
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, X-Govee-Key',
   'Content-Type': 'application/json'
 };
-// Govee: /govee/user/devices, /govee/device/state|control|scenes|diy-scenes
-// The API key is sent by the app in X-Govee-Key; it is never stored here.
 const GOVEE = /^(user|device)\/[a-z-]+$/;
+const GAPI = 'https://openapi.api.govee.com/router/api/v1/';
+const TZ = 'America/Toronto';
+const j = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: CORS });
+
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+
     if (u.pathname.startsWith('/govee/')) {
       const p = u.pathname.slice(7);
       const key = req.headers.get('X-Govee-Key') || '';
-      if (!GOVEE.test(p) || !key) return new Response('{"error":"bad govee request"}', { status: 400, headers: CORS });
-      const r = await fetch('https://openapi.api.govee.com/router/api/v1/' + p, {
+      if (!GOVEE.test(p) || !key) return j({ error: 'bad govee request' }, 400);
+      const r = await fetch(GAPI + p, {
         method: req.method === 'POST' ? 'POST' : 'GET',
         headers: { 'Govee-API-Key': key, 'Content-Type': 'application/json' },
         body: req.method === 'POST' ? await req.text() : undefined
       });
       return new Response(await r.text(), { status: r.status, headers: CORS });
     }
+
+    if (u.pathname === '/sched' || u.pathname === '/sched/run') {
+      if (!env.SCHED) return j({ error: 'storage not set up' }, 500);
+      const key = (req.headers.get('X-Govee-Key') || '').trim();
+      if (key.length < 8) return j({ error: 'missing key' }, 401);
+      let cfg = await env.SCHED.get('cfg', 'json');
+      if (cfg && cfg.key !== key) return j({ error: 'wrong key' }, 403);
+      if (u.pathname === '/sched/run' && req.method === 'POST') {
+        if (!cfg) return j({ error: 'no schedules' }, 404);
+        const b = await req.json().catch(() => ({}));
+        const s = (cfg.s || []).find(x => x.id === b.id);
+        if (!s) return j({ error: 'not found' }, 404);
+        const res = await runAction(cfg.key, s, s.act === 'fade' ? 1 : null);
+        return j({ ok: res.ok, msg: res.msg });
+      }
+      if (req.method === 'PUT') {
+        const b = await req.json().catch(() => null);
+        if (!b || !Array.isArray(b.s) || b.s.length > 40) return j({ error: 'bad body' }, 400);
+        cfg = { key, s: b.s, lat: +b.lat || 43.7, lon: +b.lon || -79.4, log: (cfg && cfg.log) || [] };
+        await env.SCHED.put('cfg', JSON.stringify(cfg));
+        return j({ ok: true });
+      }
+      return j({ s: cfg ? cfg.s : [], log: cfg ? cfg.log : [], sunset: sunsetLocal(cfg ? cfg.lat : 43.7, cfg ? cfg.lon : -79.4) });
+    }
+
+    // Yahoo Finance proxy
     const s = (u.searchParams.get('s') || '').trim().slice(0, 15);
     const q = (u.searchParams.get('q') || '').trim().slice(0, 60);
     let target;
     if (u.pathname === '/search') {
-      if (!/^[A-Za-z0-9.&' \-]+$/.test(q)) return new Response('{"error":"bad query"}', { status: 400, headers: CORS });
+      if (!/^[A-Za-z0-9.&' \-]+$/.test(q)) return j({ error: 'bad query' }, 400);
       target = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=6&newsCount=0`;
-    } else if (!/^[A-Za-z0-9.\-^=]+$/.test(s)) return new Response('{"error":"bad ticker"}', { status: 400, headers: CORS });
+    } else if (!/^[A-Za-z0-9.\-^=]+$/.test(s)) return j({ error: 'bad ticker' }, 400);
     else if (u.pathname === '/chart') {
       const RG = { '1d': '15m', '5d': '60m', '1mo': '1d', '1y': '1d', '5y': '1wk' };
       const r = RG[u.searchParams.get('r')] ? u.searchParams.get('r') : '1d';
       target = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=${r}&interval=${RG[r]}`;
     }
     else if (u.pathname === '/news') target = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(s)}&quotesCount=0&newsCount=20`;
-    else return new Response('{"error":"not found"}', { status: 404, headers: CORS });
+    else return j({ error: 'not found' }, 404);
     const r = await fetch(target, { headers: { 'User-Agent': UA }, cf: { cacheTtl: 120, cacheEverything: true } });
     return new Response(await r.text(), { status: r.status, headers: CORS });
+  },
+
+  async scheduled(event, env, ctx) {
+    if (!env.SCHED) return;
+    const cfg = await env.SCHED.get('cfg', 'json');
+    if (!cfg || !cfg.key || !cfg.s || !cfg.s.length) return;
+    const now = localNow(new Date(event.scheduledTime || Date.now()));
+    const sunset = sunsetLocal(cfg.lat, cfg.lon);
+    const fired = [];
+    for (const s of cfg.s) {
+      if (!s.on || !Array.isArray(s.days) || s.days.indexOf(now.dow) < 0) continue;
+      const start = s.mode === 'sunset' ? sunset + (+s.off || 0) : toMin(s.t);
+      if (start == null) continue;
+      if (s.act === 'fade') {
+        const dur = Math.max(5, Math.min(60, +s.dur || 15));
+        if (now.min < start || now.min > start + dur) continue;
+        const r = await runAction(cfg.key, s, (now.min - start) / dur);
+        if (now.min === start || now.min === start + dur) fired.push({ ts: now.stamp, id: s.id, ok: r.ok, msg: (now.min === start ? 'Fade started. ' : 'Fade finished. ') + r.msg });
+      } else if (now.min === start) {
+        const r = await runAction(cfg.key, s, null);
+        fired.push({ ts: now.stamp, id: s.id, ok: r.ok, msg: r.msg });
+      }
+    }
+    if (fired.length) {
+      cfg.log = fired.concat(cfg.log || []).slice(0, 15);
+      await env.SCHED.put('cfg', JSON.stringify(cfg));
+    }
   }
 };
+
+async function gcmd(key, t, type, instance, value) {
+  const r = await fetch(GAPI + 'device/control', {
+    method: 'POST',
+    headers: { 'Govee-API-Key': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestId: 'sch' + Date.now() + Math.random().toString(36).slice(2, 6), payload: { sku: t.sku, device: t.device, capability: { type, instance, value } } })
+  });
+  if (!r.ok) throw new Error('Govee ' + r.status);
+  const b = await r.json().catch(() => ({}));
+  if (b.code && b.code !== 200) throw new Error(b.msg || b.message || 'Govee error');
+}
+
+const PRESET = { bright: [100, 5000, 0xffffff], evening: [35, 2700, 0xffa04a], night: [8, 2200, 0xff7a2a] };
+
+// k: null for a normal action, 0..1 for a fade step
+async function runAction(key, s, k) {
+  const out = [];
+  let ok = true;
+  for (const t of s.tg || []) {
+    try {
+      if (s.act === 'off') await gcmd(key, t, 'devices.capabilities.on_off', 'powerSwitch', 0);
+      else if (s.act === 'fade') {
+        const tb = Math.max(1, Math.min(100, +s.b || 100)), tk = +s.k || 5000;
+        const kk = k == null ? 1 : Math.max(0, Math.min(1, k));
+        if (kk === 0 || k == null) await gcmd(key, t, 'devices.capabilities.on_off', 'powerSwitch', 1);
+        await gcmd(key, t, 'devices.capabilities.range', 'brightness', Math.max(1, Math.round(1 + (tb - 1) * kk)));
+        if (t.ct) await gcmd(key, t, 'devices.capabilities.color_setting', 'colorTemperatureK', Math.round(2000 + (tk - 2000) * kk));
+      } else {
+        const p = PRESET[s.act];
+        const b = p ? p[0] : +s.b, kv = p ? p[1] : +s.k, rgb = p ? p[2] : +s.rgb;
+        await gcmd(key, t, 'devices.capabilities.on_off', 'powerSwitch', 1);
+        if (b) await gcmd(key, t, 'devices.capabilities.range', 'brightness', Math.max(1, Math.min(100, b)));
+        if (kv && t.ct) await gcmd(key, t, 'devices.capabilities.color_setting', 'colorTemperatureK', kv);
+        else if (rgb || (p && !t.ct)) await gcmd(key, t, 'devices.capabilities.color_setting', 'colorRgb', rgb || p[2]);
+      }
+      out.push(t.name + ' ok');
+    } catch (e) { ok = false; out.push(t.name + ': ' + e.message); }
+  }
+  return { ok, msg: out.join(', ') };
+}
+
+function toMin(t) { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; }
+
+function localNow(d) {
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
+  const p = {}; f.formatToParts(d).forEach(x => p[x.type] = x.value);
+  const h = +p.hour % 24, m = +p.minute;
+  return { min: h * 60 + m, dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), stamp: p.month + ' ' + p.day + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') };
+}
+
+// Today's sunset in local minutes after midnight (SunCalc algorithm).
+function sunsetLocal(lat, lng) {
+  const rad = Math.PI / 180, dayMs = 864e5, J1970 = 2440588, J2000 = 2451545, e = rad * 23.4397;
+  const d = Date.now() / dayMs - 0.5 + J1970 - J2000, lw = rad * -lng, phi = rad * lat;
+  const n = Math.round(d - 0.0009 - lw / (2 * Math.PI));
+  const ds = 0.0009 + lw / (2 * Math.PI) + n;
+  const M = rad * (357.5291 + 0.98560028 * ds);
+  const C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + rad * 102.9372 + Math.PI;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)));
+  const a = 0.0009 + (w + lw) / (2 * Math.PI) + n;
+  const Jset = J2000 + a + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  return localNow(new Date((Jset + 0.5 - J1970) * dayMs)).min;
+}
