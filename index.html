@@ -653,7 +653,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 193</div>
+  <div class="sub" style="margin-top:12px">build 194</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -852,8 +852,13 @@ function render(w){
   var feels=h.apparent_temperature[idx],rain=h.precipitation_probability[idx]||0,code=h.weather_code[idx];
   var snow=isSnow(code);
   var tNow=h.temperature_2m[Math.min(nowH,h.temperature_2m.length-1)],fNow=h.apparent_temperature[Math.min(nowH,h.apparent_temperature.length-1)];
-  $('wtemp').textContent=Math.round(tNow)+'°C';
-  $('wxOut').innerHTML='<div class="st" style="margin-top:0">Quick facts</div><div style="margin-top:8px">Feels '+Math.round(fNow)+' °C<br>High '+Math.round(d.temperature_2m_max[0])+' / Low '+Math.round(d.temperature_2m_min[0])+' °C<br>'+(WX[code]||'')+', '+rain+'% precipitation'+(d.sunrise&&d.sunset?'<br>Sunrise '+d.sunrise[0].slice(11,16)+' / Sunset '+d.sunset[0].slice(11,16):'')+(d.wind_speed_10m_max?'<br>Wind up to '+Math.round(d.wind_speed_10m_max[0])+' km/h':'')+(d.uv_index_max?'<br>UV index '+Math.round(d.uv_index_max[0]):'')+'</div>';
+  if(c&&typeof c.temperature_2m==='number')tNow=c.temperature_2m;
+  if(c&&typeof c.apparent_temperature==='number')fNow=c.apparent_temperature;
+  $('wtemp').textContent=Math.round(tNow)+'°C';$('wtemp').style.opacity='';
+  var wt=w._t?new Date(w._t):new Date(),age=Date.now()-wt.getTime();
+  var upd='<div class="sub" style="margin-top:10px">'+(age>20*60000?'Not updated since ':'Updated ')+fmt(wt.getHours()*60+wt.getMinutes())+(S.place?' · '+esc(S.place):'')+'</div>';
+  if(age>20*60000)$('wtemp').style.opacity='.45';
+  $('wxOut').innerHTML='<div class="st" style="margin-top:0">Quick facts</div><div style="margin-top:8px">Feels '+Math.round(fNow)+' °C<br>High '+Math.round(d.temperature_2m_max[0])+' / Low '+Math.round(d.temperature_2m_min[0])+' °C<br>'+(WX[code]||'')+', '+rain+'% precipitation'+(d.sunrise&&d.sunset?'<br>Sunrise '+d.sunrise[0].slice(11,16)+' / Sunset '+d.sunset[0].slice(11,16):'')+(d.wind_speed_10m_max?'<br>Wind up to '+Math.round(d.wind_speed_10m_max[0])+' km/h':'')+(d.uv_index_max?'<br>UV index '+Math.round(d.uv_index_max[0]):'')+'</div>'+upd;
   renderHourly(h);
   var al=[];
   if(snow)al.push('Snow expected around '+fmt(idx*60)+'. Allow extra travel time.');
@@ -871,6 +876,7 @@ function render(w){
 }
 function fetchForecast(){
   return getJSON('https://api.open-meteo.com/v1/forecast?latitude='+S.lat+'&longitude='+S.lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,is_day&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=2').then(function(w){
+    w._t=Date.now();
     try{localStorage.setItem(KEY+'-wx',JSON.stringify({d:today(),w:w}));}catch(e){}
     render(w);
   });
@@ -878,7 +884,8 @@ function fetchForecast(){
 function fail(e){
   var cached=null;try{cached=JSON.parse(localStorage.getItem(KEY+'-wx'));}catch(x){}
   if(e&&e.message==='nocity'){manual('City not found. Try another spelling.');return;}
-  if(cached&&cached.d===today()){render(cached.w);$('wxOut').innerHTML+='';return;}
+  if(cached&&cached.d===today()){render(cached.w);return;}
+  $('wtemp').style.opacity='.45';
   manual('Weather unavailable. Enter it below.');
 }
 function loadWeather(){
@@ -904,7 +911,7 @@ function useLocation(){
 $('wxGo').onclick=loadWeather;
 $('locBtn').onclick=useLocation;
 $('city').addEventListener('keydown',function(e){if(e.key==='Enter')loadWeather();});
-function auto(){if(S.lat!==null||S.city)loadWeather();}
+function auto(){if(S.lat!==null||S.city){var c=null;try{c=JSON.parse(localStorage.getItem(KEY+'-wx'));}catch(e){}if(!c||!c.w||!c.w._t||Date.now()-c.w._t>20*60000)$('wtemp').style.opacity='.45';loadWeather();}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)auto();});
 setInterval(auto,30*60*1000);
 
