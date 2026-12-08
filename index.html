@@ -653,7 +653,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 195</div>
+  <div class="sub" style="margin-top:12px">build 196</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -834,13 +834,15 @@ function iconSvg(name){
   for(var y=0;y<9;y++)for(var x=0;x<9;x++)if(g[y].charAt(x)==='#')o+='<circle cx="'+(x+.5)+'" cy="'+(y+.5)+'" r=".4"/>';
   return o+'</svg>';
 }
-function renderHourly(h){
+function adjT(h,i,cur,off){return h.temperature_2m[i]+(off||0)*Math.max(0,1-(i-cur)/12);}
+function hiLo(h,off,tn){var cur=new Date().getHours(),hi=tn,lo=tn;for(var i=cur;i<24&&i<h.temperature_2m.length;i++){var t=i===cur?tn:adjT(h,i,cur,off);if(t>hi)hi=t;if(t<lo)lo=t;}return [hi,lo];}
+function renderHourly(h,off,tn){
   var el=$('hourly');
   if(!h||!h.temperature_2m){el.innerHTML='';return;}
   var cur=new Date().getHours(),td='',tm='';
   for(var i=cur;i<48&&i<h.time.length;i++){
     var hh=h.time[i].slice(11,13),p=h.precipitation_probability[i]||0,nx=i>=24;
-    var cell='<div class="hr'+(i===cur?' now':'')+'"><div class="h">'+(i===cur?'NOW':hh+':00')+'</div>'+iconSvg(iconFor(h.weather_code[i],h.is_day?h.is_day[i]===1:(+hh>=7&&+hh<19)))+'<div class="d">'+Math.round(h.temperature_2m[i])+'&deg;</div><div class="p">'+(p>=10?p+'%':'')+'</div></div>';
+    var cell='<div class="hr'+(i===cur?' now':'')+'"><div class="h">'+(i===cur?'NOW':hh+':00')+'</div>'+iconSvg(iconFor(h.weather_code[i],h.is_day?h.is_day[i]===1:(+hh>=7&&+hh<19)))+'<div class="d">'+Math.round(i===cur&&typeof tn==='number'?tn:adjT(h,i,cur,off))+'&deg;</div><div class="p">'+(p>=10?p+'%':'')+'</div></div>';
     if(nx)tm+=cell;else td+=cell;
   }
   el.innerHTML=(td?'<div class="st" style="margin-top:14px">Today</div><div class="hg">'+td+'</div>':'')+(tm?'<div class="st">Tomorrow</div><div class="hg">'+tm+'</div>':'');
@@ -858,8 +860,8 @@ function render(w){
   var wt=w._t?new Date(w._t):new Date(),age=Date.now()-wt.getTime();
   var upd='<div class="sub" style="margin-top:10px">'+(age>20*60000?'Not updated since ':'Updated ')+fmt(wt.getHours()*60+wt.getMinutes())+(S.place?' · '+esc(S.place):'')+'<br><span id="wxSrc">Source: Open-Meteo model</span></div>';
   if(age>20*60000)$('wtemp').style.opacity='.45';
-  $('wxOut').innerHTML='<div class="st" style="margin-top:0">Quick facts</div><div style="margin-top:8px">Feels <span id="wxFeels">'+Math.round(fNow)+'</span> °C<br>High '+Math.round(d.temperature_2m_max[0])+' / Low '+Math.round(d.temperature_2m_min[0])+' °C<br>'+(WX[code]||'')+', '+rain+'% precipitation'+(d.sunrise&&d.sunset?'<br>Sunrise '+d.sunrise[0].slice(11,16)+' / Sunset '+d.sunset[0].slice(11,16):'')+(d.wind_speed_10m_max?'<br>Wind up to '+Math.round(d.wind_speed_10m_max[0])+' km/h':'')+(d.uv_index_max?'<br>UV index '+Math.round(d.uv_index_max[0]):'')+'</div>'+upd;
-  renderHourly(h);
+  $('wxOut').innerHTML='<div class="st" style="margin-top:0">Quick facts</div><div style="margin-top:8px">Feels <span id="wxFeels">'+Math.round(fNow)+'</span> °C<br><span id="wxHL">'+hlTxt(hiLo(h,0,tNow))+'</span><br>'+(WX[code]||'')+', '+rain+'% precipitation'+(d.sunrise&&d.sunset?'<br>Sunrise '+d.sunrise[0].slice(11,16)+' / Sunset '+d.sunset[0].slice(11,16):'')+(d.wind_speed_10m_max?'<br>Wind up to '+Math.round(d.wind_speed_10m_max[0])+' km/h':'')+(d.uv_index_max?'<br>UV index '+Math.round(d.uv_index_max[0]):'')+'</div>'+upd;
+  window.__wx=h;renderHourly(h,0,tNow);
   var al=[];
   if(snow)al.push('Snow expected around '+fmt(idx*60)+'. Allow extra travel time.');
   else if(rain>=40)al.push('Rain likely ('+rain+'%) around '+fmt(idx*60)+'. Bring an umbrella.');
@@ -874,6 +876,7 @@ function render(w){
   }
   showWear(feels,d.temperature_2m_max[0],d.temperature_2m_min[0],rain,snow,c.wind_speed_10m,tmr);
 }
+function hlTxt(a){return 'Rest of today: high '+Math.round(a[0])+' / low '+Math.round(a[1])+' °C';}
 function ecV(o){var v=o&&o.value;if(v&&typeof v==='object')v=v.en;v=parseFloat(v);return isNaN(v)?null:v;}
 function ecNow(){
   if(S.lat===null||S.lon===null||S.lat===undefined)return;
@@ -888,6 +891,7 @@ function ecNow(){
     var st=cc.station&&cc.station.value?(cc.station.value.en||cc.station.value):'';
     $('wtemp').textContent=Math.round(t)+'°C';$('wtemp').style.opacity='';
     if($('wxFeels'))$('wxFeels').textContent=Math.round(fl);
+    var h=window.__wx;if(h&&h.temperature_2m){var cur=new Date().getHours(),off=t-h.temperature_2m[Math.min(cur,h.temperature_2m.length-1)];renderHourly(h,off,t);if($('wxHL'))$('wxHL').textContent=hlTxt(hiLo(h,off,t));}
     var at=ts?new Date(ts):null;
     if($('wxSrc'))$('wxSrc').textContent='Now: Environment Canada'+(st?' ('+st+')':'')+(at?', observed '+fmt(at.getHours()*60+at.getMinutes()):'')+' · Forecast: Open-Meteo';
   }).catch(function(){});
