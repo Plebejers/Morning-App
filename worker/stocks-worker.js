@@ -4,6 +4,7 @@
 //   /govee/<path>      Govee API pass-through. The key comes from the app in X-Govee-Key.
 //   /sched             GET or PUT light schedules (stored in KV, protected by the Govee key)
 //   /sched/run         POST {id} to run one schedule now (test button)
+//   /eccc?bbox=...     Environment Canada city page weather pass-through (fallback if direct fetch fails)
 // Cron trigger (every minute) runs due schedules.
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36';
 const CORS = {
@@ -31,6 +32,13 @@ export default {
         headers: { 'Govee-API-Key': key, 'Content-Type': 'application/json' },
         body: req.method === 'POST' ? await req.text() : undefined
       });
+      return new Response(await r.text(), { status: r.status, headers: CORS });
+    }
+
+    if (u.pathname === '/eccc') {
+      const bb = (u.searchParams.get('bbox') || '').trim();
+      if (!/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/.test(bb)) return j({ error: 'bad bbox' }, 400);
+      const r = await fetch(`https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&lang=en&limit=30&bbox=${bb}`, { cf: { cacheTtl: 300, cacheEverything: true } });
       return new Response(await r.text(), { status: r.status, headers: CORS });
     }
 
