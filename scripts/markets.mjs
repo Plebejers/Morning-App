@@ -29,7 +29,7 @@ const feeds=[
 ];
 const dec=t=>t.replace(/<!\[CDATA\[|\]\]>/g,'').replace(/&amp;/g,'&').replace(/&#39;|&#x27;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
 const dec2=t=>dec(t).replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(m,d)=>String.fromCodePoint(+d));
-async function pull(feeds,per,max,bad){
+async function pull(feeds,per,max,bad,good){
   const lists=[];
   for(const [name,url] of feeds){
     try{
@@ -39,7 +39,7 @@ async function pull(feeds,per,max,bad){
       const items=[...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m=>{
         const g=k=>{const q=m[1].match(new RegExp('<'+k+'[^>]*>([\\s\\S]*?)</'+k+'>'));return q?dec(q[1]):'';};
         return {t:dec2(g('title')),l:g('link'),p:name,ts:Date.parse(g('pubDate'))/1000||0};
-      }).filter(n=>n.t&&n.l&&!bad.test(n.t));
+      }).filter(n=>n.t&&n.l&&!bad.test(n.t)&&(!good||good.test(n.t)));
       console.error(name,items.length);
       lists.push(items.slice(0,per));
     }catch(e){console.error('feed',name,String(e));}
@@ -48,7 +48,7 @@ async function pull(feeds,per,max,bad){
   for(let i=0;i<per;i++)for(const l of lists)if(l[i])o.push(l[i]);
   return o.slice(0,max);
 }
-out.news=await pull(feeds,4,5,/\$\d|\b(he|she|his|her)\b.*\$|^\d+ |best .* to buy|should you buy|\?|^['"\u2018\u201c]/i);
+out.news=await pull(feeds,4,5,/\$\d|\b(he|she|his|her)\b.*\$|^\d+ |best .* to buy|should you buy|\?|^['"\u2018\u201c]|credit card|travel|retire|medicaid|medicare|insurance|recipe|deal of|prime day|black friday/i,/stock|market|s&p|nasdaq|dow|tsx|wall street|fed|rate|inflation|earnings|econom|bond|yield|treasur|oil|dollar|tariff|bank|investor|recession|jobs|payroll|gdp|price|trade|crypto|bitcoin|ipo|profit|revenue|shares|merger|acqui|chip|nvidia|ai\b|opec|gold/i);
 out.gnews=await pull([
  ['CBC','https://www.cbc.ca/webfeed/rss/rss-topstories']
 ],6,5,/\?|^\d+ |live:|watch:|quiz/i);
