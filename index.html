@@ -647,7 +647,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 198</div>
+  <div class="sub" style="margin-top:12px">build 199</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -963,7 +963,8 @@ function fetchForecast(){
 
 function fail(e){
   var cached=null;try{cached=JSON.parse(localStorage.getItem(KEY+'-wx'));}catch(x){}
-  if(e&&e.message==='nocity'){manual('City not found. Try another spelling.');return;}
+  if(e&&e.message==='nocity'){manual('City not found in Canada. Try another spelling.');return;}
+  if(e&&e.message==='ec-none'){manual('No Environment Canada forecast near '+(S.place||'this place')+'.');return;}
   if(cached&&cached.d===today()&&cached.w&&cached.w._src){render(cached.w);return;}
   $('wtemp').style.opacity='.45';
   manual('Weather unavailable right now.');
@@ -974,9 +975,12 @@ function loadWeather(){
   S.city=q;save();
   if(!q&&S.lat===null){manual('');return;}
   $('wxOut').textContent='';
-  var p=(q&&S.lat===null)?getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(q)).then(function(g){
-    if(!g.results||!g.results.length)throw new Error('nocity');
-    S.lat=g.results[0].latitude;S.lon=g.results[0].longitude;S.place=g.results[0].name;save();
+  var p=(q&&S.lat===null)?getJSON('https://geocoding-api.open-meteo.com/v1/search?count=10&countryCode=CA&name='+encodeURIComponent(q.replace(/,.*$/,''))).then(function(g){
+    var rs=(g.results||[]).filter(function(r){return r.country_code==='CA';});
+    if(!rs.length)throw new Error('nocity');
+    var pv=(q.split(',')[1]||'').trim().toLowerCase(),r0=rs[0];
+    if(pv)rs.forEach(function(r){if(!r0.__m&&r.admin1&&r.admin1.toLowerCase().indexOf(pv)===0){r0=r;r0.__m=1;}});
+    S.lat=r0.latitude;S.lon=r0.longitude;S.place=r0.name+(r0.admin1?', '+r0.admin1:'');save();
   }):Promise.resolve();
   p.then(fetchForecast).catch(fail);
 }
@@ -991,6 +995,7 @@ function useLocation(){
 $('wxGo').onclick=loadWeather;
 $('locBtn').onclick=useLocation;
 $('city').addEventListener('keydown',function(e){if(e.key==='Enter')loadWeather();});
+if(S.city&&S.place&&S.place.indexOf(',')<0&&S.place!=='Your location'){S.lat=null;}
 function auto(){if(S.lat!==null||S.city){var c=null;try{c=JSON.parse(localStorage.getItem(KEY+'-wx'));}catch(e){}if(!c||!c.w||!c.w._t||Date.now()-c.w._t>20*60000)$('wtemp').style.opacity='.45';loadWeather();}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)auto();});
 setInterval(auto,30*60*1000);
