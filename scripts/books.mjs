@@ -149,6 +149,8 @@ function parseHeads(raw, b) {
     if (body.trim().length < 300) continue;
     if (b.sequential) { const n = /^\d+$/.test(x.m.groups.n) ? +x.m.groups.n : roman(x.m.groups.n); if (n !== out.length + 1) continue; }
     let paras = body.split(/\n\s*\n/).map((q) => q.replace(/\s*\n\s*/g, ' ').trim()).filter((q) => q && !/^\[Illustration[^\]]*\]$/i.test(q));
+    paras = paras.map((q) => q.replace(/\[\d{1,3}\]/g, '').replace(/(^|\s)_([^_]+)_(?=[\s.,;:!?]|$)/g, '$1$2').replace(/_/g, '')).filter((q) => q && !/^(\*\s*)+$/.test(q));
+    if (!x.m.groups.title && paras.length && paras[0].length < 160 && !/[a-z]/.test(paras[0])) title = paras.shift();
     if (b.stripNotes) paras = paras.filter((q) => !/^\[[A-Z]{1,2}\]/.test(q)).map((q) => q.replace(/\[[A-Z]{1,2}\]/g, '')).filter(Boolean);
     out.push({ label: String(out.length + 1), section: b.section || '', title: clean(title ? tcase(title) : (b.unit || 'Part') + ' ' + (out.length + 1)), p: paras });
   }
