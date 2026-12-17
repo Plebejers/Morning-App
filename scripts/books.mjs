@@ -146,14 +146,15 @@ function parseHeads(raw, b) {
     if (!title && b.titleNextLine) { let j = s; while (j < nx && !lines[j].trim()) j++; if (j < nx && lines[j].trim().length < 80) { title = lines[j].trim(); s = j + 1; } }
     const body = lines.slice(s, nx).join('\n');
     if (body.trim().length < 300) continue;
-    const paras = body.split(/\n\s*\n/).map((q) => q.replace(/\s*\n\s*/g, ' ').trim()).filter((q) => q && !/^\[Illustration[^\]]*\]$/i.test(q));
+    let paras = body.split(/\n\s*\n/).map((q) => q.replace(/\s*\n\s*/g, ' ').trim()).filter((q) => q && !/^\[Illustration[^\]]*\]$/i.test(q));
+    if (b.stripNotes) paras = paras.filter((q) => !/^\[[A-Z]{1,2}\]/.test(q)).map((q) => q.replace(/\[[A-Z]{1,2}\]/g, '')).filter(Boolean);
     out.push({ label: String(out.length + 1), section: b.section || '', title: clean(title ? tcase(title) : (b.unit || 'Part') + ' ' + (out.length + 1)), p: paras });
   }
   return out;
 }
 function tcase(t) {
   if (/[a-z]/.test(t)) return t;
-  return t.toLowerCase().replace(/\b[a-z][a-z']*/g, (w, i) => (i > 0 && /^(of|the|and|in|on|a|an|to|for|by)$/.test(w)) ? w : w[0].toUpperCase() + w.slice(1));
+  return t.toLowerCase().replace(/[\p{L}'’]+/gu, (w, i) => (i > 0 && /^(of|the|and|in|on|a|an|to|for|by)$/.test(w)) ? w : w[0].toUpperCase() + w.slice(1));
 }
 function candidates(raw) {
   return strip(raw).map((l, i) => [i, l.trim()]).filter(([, t]) => t && t.length < 70 && (/^[A-Z0-9 .,'’:;\-—IVXLC]+$/.test(t) || /^(book|chapter|part)\b/i.test(t))).slice(0, 120).map(([i, t]) => `  ${i}: ${t}`).join('\n');
