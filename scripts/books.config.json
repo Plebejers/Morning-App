@@ -1,3 +1,5 @@
 {"books":[
- {"id":"karamazov","gutenberg":28054,"title":"The Brothers Karamazov","author":"Fyodor Dostoevsky","translator":"Constance Garnett","labelStyle":"book.chapter","minChapters":90}
+ {"id":"karamazov","gutenberg":28054,"title":"The Brothers Karamazov","author":"Fyodor Dostoevsky","translator":"Constance Garnett","labelStyle":"book.chapter","minChapters":90},
+ {"id":"meditations","gutenberg":15877,"title":"Meditations","author":"Marcus Aurelius","translator":"George Long","heads":"^(?:THE\\s+)?(?:BOOK)\\s+(?<n>[IVX]+)\\.?$","stop":"^(?:THE PHILOSOPHY OF ANTONINUS|INDEX|GLOSSARY|APPENDIX)\\b","unit":"Book","minChapters":12},
+ {"id":"artofwar","gutenberg":17405,"title":"The Art of War","author":"Sun Tzu","translator":"Lionel Giles","heads":"^(?<n>[IVX]+)\\.\\s+(?<title>[A-Z][A-Za-z ,'\u2019\\-]+)$","minChapters":13}
 ]}

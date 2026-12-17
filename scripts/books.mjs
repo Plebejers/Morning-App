@@ -114,12 +114,62 @@ function parse(raw) {
   return chapters;
 }
 
+// Generic parser: every line matching b.heads (regex, case-insensitive) starts a section.
+// Entries with little body text (a table of contents) are skipped. b.stop ends the book.
+function strip(raw) {
+  let text = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const a = text.search(/\*\*\* ?START OF (THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\n/i);
+  if (a >= 0) text = text.slice(text.indexOf('\n', a) + 1);
+  const z = text.search(/\*\*\* ?END OF (THE|THIS) PROJECT GUTENBERG EBOOK/i);
+  if (z >= 0) text = text.slice(0, z);
+  return text.split('\n');
+}
+function parseHeads(raw, b) {
+  const lines = strip(raw), re = new RegExp(b.heads, 'i'), stop = b.stop ? new RegExp(b.stop, 'i') : null;
+  const ev = [];
+  let end = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t || t.length > 90) continue;
+    if (stop && ev.length && stop.test(t)) {
+      const body = lines.slice(ev[ev.length - 1].i + 1, i).join('\n');
+      if (body.trim().length > 400) { end = i; break; }
+    }
+    const m = re.exec(t);
+    if (m) ev.push({ i, t, m });
+  }
+  const out = [];
+  for (let e = 0; e < ev.length; e++) {
+    const x = ev[e], nx = e + 1 < ev.length ? Math.min(ev[e + 1].i, end) : end;
+    if (x.i >= end) break;
+    let s = x.i + 1, title = (x.m.groups && x.m.groups.title) || (b.unit && x.m.groups && x.m.groups.n ? b.unit + ' ' + x.m.groups.n.toUpperCase() : '');
+    if (!title && b.titleNextLine) { let j = s; while (j < nx && !lines[j].trim()) j++; if (j < nx && lines[j].trim().length < 80) { title = lines[j].trim(); s = j + 1; } }
+    const body = lines.slice(s, nx).join('\n');
+    if (body.trim().length < 300) continue;
+    const paras = body.split(/\n\s*\n/).map((q) => q.replace(/\s*\n\s*/g, ' ').trim()).filter((q) => q && !/^\[Illustration[^\]]*\]$/i.test(q));
+    out.push({ label: String(out.length + 1), section: b.section || '', title: clean(title ? tcase(title) : (b.unit || 'Part') + ' ' + (out.length + 1)), p: paras });
+  }
+  return out;
+}
+function tcase(t) {
+  if (/[a-z]/.test(t)) return t;
+  return t.toLowerCase().replace(/\b[a-z][a-z']*/g, (w, i) => (i > 0 && /^(of|the|and|in|on|a|an|to|for|by)$/.test(w)) ? w : w[0].toUpperCase() + w.slice(1));
+}
+function candidates(raw) {
+  return strip(raw).map((l, i) => [i, l.trim()]).filter(([, t]) => t && t.length < 70 && (/^[A-Z0-9 .,'’:;\-—IVXLC]+$/.test(t) || /^(book|chapter|part)\b/i.test(t))).slice(0, 120).map(([i, t]) => `  ${i}: ${t}`).join('\n');
+}
+
 const lib = [];
 fs.mkdirSync(OUT, { recursive: true });
 let failed = false;
 for (const b of cfg.books) {
   try {
-    const chapters = parse(await download(b.gutenberg));
+    const raw = await download(b.gutenberg);
+    let chapters;
+    try {
+      chapters = b.heads ? parseHeads(raw, b) : parse(raw);
+      if (chapters.length < (b.minChapters || 1)) throw new Error(`${b.id}: only ${chapters.length} chapters found`);
+    } catch (e) { console.error('Heading candidates for ' + b.id + ':\n' + candidates(raw)); throw e; }
     if (chapters.length < (b.minChapters || 1)) throw new Error(`${b.id}: only ${chapters.length} chapters found`);
     for (const c of chapters) {
       const len = c.p.join('').length;
