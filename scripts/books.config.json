@@ -2,6 +2,6 @@
  {"id": "karamazov", "gutenberg": 28054, "title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "translator": "Constance Garnett", "labelStyle": "book.chapter", "minChapters": 90},
  {"id": "meditations", "gutenberg": 15877, "title": "Meditations", "author": "Marcus Aurelius", "translator": "George Long", "heads": "^(?<n>[IVX]+)\\.$", "stop": "^(?:INDEXES|INDEX OF TERMS|GENERAL INDEX)\\.?$", "unit": "Book", "stripNotes": true, "minChapters": 12},
  {"id": "artofwar", "gutenberg": 17405, "title": "The Art of War", "author": "Sun Tzu", "translator": "Lionel Giles", "heads": "^(?<n>[IVX]+)\\.\\s+(?<title>[A-ZŒ][A-ZŒ ,'’\\-]+)$", "minChapters": 13},
- {"id": "prince", "gutenberg": 1232, "title": "The Prince", "author": "Niccolò Machiavelli", "translator": "W. K. Marriott", "heads": "^CHAPTER\\s+(?<n>[IVXL]+)\\.?\\s*(?<title>.*)$", "titleNextLine": true, "stop": "^(?:DESCRIPTION OF THE METHODS|THE LIFE OF CASTRUCCIO)", "minChapters": 26},
- {"id": "leeuw", "gutenberg": 15682, "title": "De Leeuw van Vlaanderen", "author": "Hendrik Conscience", "heads": "^(?<n>[IVXL]+)\\.?$", "minChapters": 30}
+ {"id": "prince", "gutenberg": 1232, "title": "The Prince", "author": "Niccolò Machiavelli", "translator": "W. K. Marriott", "heads": "^CHAPTER\\s+(?<n>[IVXL]+)\\.?\\s*(?<title>.*)$", "stop": "^(?:DESCRIPTION OF THE METHODS|THE LIFE OF CASTRUCCIO)", "minChapters": 26, "sequential": true},
+ {"id": "leeuw", "gutenberg": 15682, "title": "De Leeuw van Vlaanderen", "author": "Hendrik Conscience", "heads": "^(?<n>\\d{1,2})$", "minChapters": 24, "stop": "^(?:HISTORISCH VERVOLG|NOTEN)\\b", "unit": "Hoofdstuk", "sequential": true}
 ]}

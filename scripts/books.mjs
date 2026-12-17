@@ -143,9 +143,11 @@ function parseHeads(raw, b) {
     const x = ev[e], nx = e + 1 < ev.length ? Math.min(ev[e + 1].i, end) : end;
     if (x.i >= end) break;
     let s = x.i + 1, title = (x.m.groups && x.m.groups.title) || (b.unit && x.m.groups && x.m.groups.n ? b.unit + ' ' + x.m.groups.n.toUpperCase() : '');
+    if (x.m.groups && x.m.groups.title) { while (s < nx && lines[s].trim() && lines[s].trim().length < 90 && !/[a-z]/.test(lines[s])) { title += ' ' + lines[s].trim(); s++; } }
     if (!title && b.titleNextLine) { let j = s; while (j < nx && !lines[j].trim()) j++; if (j < nx && lines[j].trim().length < 80) { title = lines[j].trim(); s = j + 1; } }
     const body = lines.slice(s, nx).join('\n');
     if (body.trim().length < 300) continue;
+    if (b.sequential) { const n = /^\d+$/.test(x.m.groups.n) ? +x.m.groups.n : roman(x.m.groups.n); if (n !== out.length + 1) continue; }
     let paras = body.split(/\n\s*\n/).map((q) => q.replace(/\s*\n\s*/g, ' ').trim()).filter((q) => q && !/^\[Illustration[^\]]*\]$/i.test(q));
     if (b.stripNotes) paras = paras.filter((q) => !/^\[[A-Z]{1,2}\]/.test(q)).map((q) => q.replace(/\[[A-Z]{1,2}\]/g, '')).filter(Boolean);
     out.push({ label: String(out.length + 1), section: b.section || '', title: clean(title ? tcase(title) : (b.unit || 'Part') + ' ' + (out.length + 1)), p: paras });
