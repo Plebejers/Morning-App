@@ -187,12 +187,16 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .gvs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .gvs button{width:auto;flex:1;min-height:40px;padding:0 10px;margin:0}
 
-#mmMic{display:flex;align-items:center;justify-content:center;width:88px;height:88px;padding:0;margin:4px auto 12px;border-radius:50%!important;position:relative}
-#mmMic svg{width:36px;height:36px}
-#mmMic.on:after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--tx);animation:mmp 1.4s ease-in-out infinite}
-@keyframes mmp{50%{transform:scale(1.09);opacity:.35}}
-@media (prefers-reduced-motion:reduce){#mmMic.on:after{animation:none}}
-#mmStat{text-align:center;min-height:18px;margin-bottom:14px}
+#mmMic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:clamp(180px,27vh,250px);margin:0 0 14px;padding:16px;border-radius:28px;position:relative}
+:root[data-style="riso"] #mmMic{border-radius:4px}
+:root[data-style="swiss"] #mmMic{border-radius:0}
+#mmMic svg{width:60px;height:60px;flex:none}
+#mmMic.on svg{animation:mmp 1.3s ease-in-out infinite}
+#mmMic.on:after{content:'';position:absolute;inset:7px;border-radius:inherit;border:2px solid currentColor;opacity:.55;pointer-events:none}
+@keyframes mmp{50%{transform:scale(1.16)}}
+@media (prefers-reduced-motion:reduce){#mmMic.on svg{animation:none}}
+.mmu{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mmu div{flex:1;min-width:0;overflow-wrap:anywhere}
 .mmr{display:flex;align-items:flex-start;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .mmr:first-child{border-top:0;padding-top:0}
 .mmb{flex:1;min-width:0;min-height:44px;cursor:pointer}
@@ -498,7 +502,7 @@ html:not(.boot) body{animation:bootin .32s ease}
 <div id="clock" class="hide">--:--</div>
 
 <div id="ptr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></div>
-<div id="tabwrap"><div class="tin"><div class="tpad"><nav id="tabs" aria-label="Pages"><div id="pill"></div><div id="tclip"><div id="tstrip"><div class="tab on" data-i="0">Commute</div><div class="tab" data-i="1">Home</div><div class="tab" data-i="2">Memos</div><div class="tab" data-i="3">Markets</div><div class="tab" data-i="4">Mood</div><div class="tab" data-i="5">Reading</div><div class="tab" data-i="6">Game</div><div class="tab" data-i="7">Settings</div></div></div></nav></div></div></div>
+<div id="tabwrap"><div class="tin"><div class="tpad"><nav id="tabs" aria-label="Pages"><div id="pill"></div><div id="tclip"><div id="tstrip"><div class="tab on" data-i="0">Commute</div><div class="tab" data-i="1">Markets</div><div class="tab" data-i="2">Home</div><div class="tab" data-i="3">Mood</div><div class="tab" data-i="4">Reading</div><div class="tab" data-i="5">Game</div><div class="tab" data-i="6">Settings</div><div class="tab" data-i="7">Memos</div></div></div></nav></div></div></div>
 <div id="pager">
 <div class="pg"><div class="in">
 <button type="button" class="ghost" id="mdNudge" style="display:none;margin-bottom:12px">Log today's mood</button>
@@ -544,36 +548,6 @@ html:not(.boot) body{animation:bootin .32s ease}
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 <div class="pg"><div class="in">
 <section class="card">
-  <div class="row" style="display:flex;align-items:center;justify-content:space-between"><h2>Lights</h2><button type="button" class="ghost sm" id="gvRef">Refresh</button></div>
-  <div id="gvOut"></div>
-</section>
-<section class="card">
-  <h2>Schedules</h2>
-  <div id="scOut"></div>
-</section>
-</div></div>
-<div class="pg"><div class="in">
-<section class="card">
-  <h2>Record</h2>
-  <button type="button" id="mmMic" aria-label="Start recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
-  <div class="sub" id="mmStat" role="status"></div>
-  <div id="mmForm"></div>
-</section>
-<section class="card">
-  <h2>Reminders</h2>
-  <div id="mmRem"></div>
-</section>
-<section class="card">
-  <h2>Memos</h2>
-  <div id="mmList"></div>
-</section>
-<section class="card">
-  <h2>Notes</h2>
-  <textarea id="notes" rows="5" placeholder="Write something..."></textarea>
-</section>
-<div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
-<div class="pg"><div class="in">
-<section class="card">
   <h2>Markets</h2>
   <div id="mkVeqt"></div>
   <div id="mkFut"></div>
@@ -603,6 +577,16 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div id="gNews"></div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
+<div class="pg"><div class="in">
+<section class="card">
+  <div class="row" style="display:flex;align-items:center;justify-content:space-between"><h2>Lights</h2><button type="button" class="ghost sm" id="gvRef">Refresh</button></div>
+  <div id="gvOut"></div>
+</section>
+<section class="card">
+  <h2>Schedules</h2>
+  <div id="scOut"></div>
+</section>
+</div></div>
 <div class="pg"><div class="in">
 <section class="card" style="position:relative">
   <h2>Quote</h2>
@@ -682,7 +666,27 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 201</div>
+  <div class="sub" style="margin-top:12px">build 202</div>
+</section>
+<div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
+<div class="pg"><div class="in">
+<section class="card">
+  <h2>Record</h2>
+  <button type="button" id="mmMic" aria-label="Start recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><span id="mmStat" role="status"></span></button>
+  <div id="mmUndo" role="status"></div>
+  <div id="mmForm"></div>
+</section>
+<section class="card">
+  <h2>Reminders</h2>
+  <div id="mmRem"></div>
+</section>
+<section class="card">
+  <h2>Memos</h2>
+  <div id="mmList"></div>
+</section>
+<section class="card">
+  <h2>Notes</h2>
+  <textarea id="notes" rows="5" placeholder="Write something..."></textarea>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -1442,6 +1446,7 @@ function mmRow(m){
     +'<div class="mmb" data-open="'+m.id+'"><div class="mmt">'+esc(m.text)+'</div><div class="sub">'+(m.at?(late?'<b style="color:var(--tx)">Due</b> &middot; ':'')+mmWhen(m.at):mmWhen(m.t))+'</div></div></div>';
 }
 function mmDraw(){
+  mmUn();
   var L=S.memos,rem=L.filter(function(m){return m.at&&!m.done;}).sort(function(a,b){return a.at-b.at;}),dn=L.filter(function(m){return m.at&&m.done;}).sort(function(a,b){return b.at-a.at;}),me=L.filter(function(m){return !m.at;}).sort(function(a,b){return b.t-a.t;});
   var st='';
   if(rem.length||dn.length){
@@ -1476,17 +1481,31 @@ function mmListen(){
     if(MM.rec!==r)return;
     MM.empty=got?0:MM.empty+1;
     if(MM.on&&!MM.fail&&MM.empty<2&&!document.hidden){try{mmListen();return;}catch(x){}}
-    MM.rec=null;mmIdle(MM.fail||(MM.new.text?'':'I did not hear anything. Tap to try again.'));mmAuto(MM.new);mmComp();
+    MM.rec=null;mmIdle(MM.fail||(MM.new.text?'':'I did not hear anything. Tap to try again.'));mmHeard();
   };
   r.start();
 }
 function mmStop(){if(!MM.on)return;MM.on=false;mmStat('Finishing...');if(MM.rec)try{MM.rec.stop();}catch(e){}
-  var r=MM.rec;setTimeout(function(){if(r&&MM.rec===r){MM.rec=null;try{r.abort();}catch(e){}mmIdle();mmAuto(MM.new);mmComp();}},2500);}
+  var r=MM.rec;setTimeout(function(){if(r&&MM.rec===r){MM.rec=null;try{r.abort();}catch(e){}mmIdle();mmHeard();}},2500);}
+// After talking: a reminder with a clear future time saves itself. Anything else waits for you.
+function mmHeard(){
+  var f=MM.new;mmAuto(f);
+  if(f.rem&&!f.man&&f.at>Date.now()&&mmParse(f.text).text){var raw=f.text,o=mmAdd(f);MM.undo={id:o.id,raw:raw};mmComp();mmUn();mmDraw();mmSync(!!(navigator.userActivation&&navigator.userActivation.isActive));}
+  else{if(f.rem&&!f.at)f.err='When? Pick a time and save.';mmComp();}
+}
+function mmAdd(f){
+  var o={id:'m'+Date.now().toString(36),t:Date.now(),text:f.text.trim()};
+  if(f.rem){o.at=f.at;o.text=mmParse(o.text).text||o.text;}
+  S.memos.push(o);MM.new={text:'',rem:false,at:null,man:false,tman:false};S.memoD='';save();return o;
+}
+function mmUn(){var u=MM.undo,m=u&&S.memos.filter(function(x){return x.id===u.id;})[0];$('mmUndo').innerHTML=m?'<div class="mmu"><div>'+esc(m.text)+'<div class="sub">Reminder set: '+mmWhen(m.at)+'</div></div><button type="button" class="ghost sm">Undo</button></div>':'';}
+$('mmUndo').addEventListener('click',function(e){if(!e.target.closest('button')||!MM.undo)return;var u=MM.undo;MM.undo=null;
+  S.memos=S.memos.filter(function(x){return x.id!==u.id;});var t=MM.new.text.trim();MM.new={text:u.raw+(t?' '+t:''),rem:true,at:mmParse(u.raw).at,man:true,tman:false};S.memoD=MM.new.text;save();mmUn();mmComp();mmDraw();mmSync();});
 $('mmMic').addEventListener('click',function(){
   if(MM.on){mmStop();return;}
   if(MM.rec)return;
   if(!MSR){mmStat('Voice typing is not supported in this browser. Use the mic on your keyboard.');return;}
-  MM.fail='';MM.empty=0;MM.base=MM.new.text.trim();MM.new.err='';
+  MM.fail='';MM.empty=0;MM.base=MM.new.text.trim();MM.new.err='';MM.undo=null;mmUn();
   try{MM.on=true;mmListen();}catch(e){MM.rec=null;mmIdle('Could not start the microphone. Try again.');return;}
   this.classList.add('on');this.setAttribute('aria-label','Stop recording');MM.t0=Date.now();
   var f=function(){var s=Math.floor((Date.now()-MM.t0)/1000);mmStat('Listening '+Math.floor(s/60)+':'+('0'+s%60).slice(-2)+'. Tap to stop.');};f();clearInterval(MM.tick);MM.tick=setInterval(f,500);
@@ -1550,9 +1569,8 @@ function mmHandle(root,get){
       if(f.rem&&!f.at){f.err='Pick a time first.';mmCard(f)();return;}
       var old=f.id&&S.memos.filter(function(x){return x.id===f.id;})[0];
       if(f.rem&&f.at<=Date.now()&&!(old&&old.at===f.at)){f.err='That time has already passed.';mmCard(f)();return;}
-      if(f.rem&&!f.id)txt=mmParse(txt).text||txt;
       if(old){old.text=txt;if(f.rem){if(old.at!==f.at)old.done=false;old.at=f.at;}else{delete old.at;delete old.done;}MM.ed=null;}
-      else{var o={id:'m'+Date.now().toString(36),t:Date.now(),text:txt};if(f.rem)o.at=f.at;S.memos.push(o);MM.new={text:'',rem:false,at:null,man:false,tman:false};S.memoD='';mmIdle('Saved');setTimeout(function(){if(!MM.on&&!MM.rec)mmStat('Tap to talk');},2000);mmComp();}
+      else{mmAdd(f);MM.undo=null;mmUn();mmIdle('Saved');setTimeout(function(){if(!MM.on&&!MM.rec)mmStat('Tap to talk');},2000);mmComp();}
       save();mmDraw();mmSync(f.rem);
     }
   });
