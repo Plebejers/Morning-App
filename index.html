@@ -187,6 +187,25 @@ body{margin:0;padding:0;max-width:none;overflow:hidden;display:flex;flex-directi
 .gvs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
 .gvs button{width:auto;flex:1;min-height:40px;padding:0 10px;margin:0}
 
+#mmMic{display:flex;align-items:center;justify-content:center;width:88px;height:88px;padding:0;margin:4px auto 12px;border-radius:50%!important;position:relative}
+#mmMic svg{width:36px;height:36px}
+#mmMic.on:after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--tx);animation:mmp 1.4s ease-in-out infinite}
+@keyframes mmp{50%{transform:scale(1.09);opacity:.35}}
+@media (prefers-reduced-motion:reduce){#mmMic.on:after{animation:none}}
+#mmStat{text-align:center;min-height:18px;margin-bottom:14px}
+.mmr{display:flex;align-items:flex-start;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.mmr:first-child{border-top:0;padding-top:0}
+.mmb{flex:1;min-width:0;min-height:44px;cursor:pointer}
+.mmt{font-size:16px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.mmb .sub{margin-top:3px}
+.mmr .mmc{flex:none;width:44px;height:44px;margin:-2px 0 0 -10px;padding:0;background:none!important;border:0!important;box-shadow:none!important;color:var(--tx)!important;display:flex;align-items:center;justify-content:center;position:relative}
+.mmc:before{content:'';position:absolute;inset:9px;border-radius:50%;border:2px solid var(--mu)}
+.mmc svg{width:16px;height:16px}
+:root[data-style="riso"] .seg{border:0;padding:0}
+:root[data-style="swiss"] .seg{border-radius:0;padding:0}
+.mmd{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:4px;cursor:pointer}
+.mmr.dn .mmt{text-decoration:line-through;color:var(--mu)}
+
 /* carousel tab bar */
 #pill{display:none!important}
 #tclip{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
@@ -479,7 +498,7 @@ html:not(.boot) body{animation:bootin .32s ease}
 <div id="clock" class="hide">--:--</div>
 
 <div id="ptr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></div>
-<div id="tabwrap"><div class="tin"><div class="tpad"><nav id="tabs" aria-label="Pages"><div id="pill"></div><div id="tclip"><div id="tstrip"><div class="tab on" data-i="0">Commute</div><div class="tab" data-i="1">Home</div><div class="tab" data-i="2">Markets</div><div class="tab" data-i="3">Mood</div><div class="tab" data-i="4">Reading</div><div class="tab" data-i="5">Game</div><div class="tab" data-i="6">Settings</div></div></div></nav></div></div></div>
+<div id="tabwrap"><div class="tin"><div class="tpad"><nav id="tabs" aria-label="Pages"><div id="pill"></div><div id="tclip"><div id="tstrip"><div class="tab on" data-i="0">Commute</div><div class="tab" data-i="1">Home</div><div class="tab" data-i="2">Memos</div><div class="tab" data-i="3">Markets</div><div class="tab" data-i="4">Mood</div><div class="tab" data-i="5">Reading</div><div class="tab" data-i="6">Game</div><div class="tab" data-i="7">Settings</div></div></div></nav></div></div></div>
 <div id="pager">
 <div class="pg"><div class="in">
 <button type="button" class="ghost" id="mdNudge" style="display:none;margin-bottom:12px">Log today's mood</button>
@@ -533,6 +552,26 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div id="scOut"></div>
 </section>
 </div></div>
+<div class="pg"><div class="in">
+<section class="card">
+  <h2>Record</h2>
+  <button type="button" id="mmMic" aria-label="Start recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+  <div class="sub" id="mmStat" role="status"></div>
+  <div id="mmForm"></div>
+</section>
+<section class="card">
+  <h2>Reminders</h2>
+  <div id="mmRem"></div>
+</section>
+<section class="card">
+  <h2>Memos</h2>
+  <div id="mmList"></div>
+</section>
+<section class="card">
+  <h2>Notes</h2>
+  <textarea id="notes" rows="5" placeholder="Write something..."></textarea>
+</section>
+<div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 <div class="pg"><div class="in">
 <section class="card">
   <h2>Markets</h2>
@@ -596,10 +635,6 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div id="mqSaved"></div>
 </section>
 
-<section class="card">
-  <h2>Notes</h2>
-  <textarea id="notes" rows="5" placeholder="Write something..."></textarea>
-</section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div>
 </div></div>
 <div class="pg"><div class="in">
@@ -647,7 +682,7 @@ html:not(.boot) body{animation:bootin .32s ease}
   <div class="sub slb">Backup</div>
   <div style="display:flex;gap:8px"><button type="button" class="ghost sm" id="bkOut">Export</button><button type="button" class="ghost sm" id="bkIn">Import</button></div>
   <input type="file" id="bkF" accept=".json,application/json" hidden>
-  <div class="sub" style="margin-top:12px">build 200</div>
+  <div class="sub" style="margin-top:12px">build 201</div>
 </section>
 <div class="gf"><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg><span>Glance</span><svg class="gi" viewBox="140 140 232 232" aria-hidden="true"><g fill="currentColor"><circle cx="156" cy="256" r="14"/><circle cx="206" cy="256" r="14"/><circle cx="256" cy="256" r="14"/><circle cx="306" cy="256" r="14"/><circle cx="356" cy="256" r="14"/><circle cx="256" cy="206" r="14"/><circle cx="256" cy="156" r="14"/><circle cx="256" cy="306" r="14"/><circle cx="256" cy="356" r="14"/><circle cx="256" cy="256" r="30"/></g></svg></div></div></div>
 </div>
@@ -1266,7 +1301,7 @@ function scWhat(x){var n=(x.tg||[]).map(function(t){return t.name;});var who=n.l
 function scDraw(){
   var o=$('scOut');if(!o)return;
   if(!gvKey()){o.innerHTML='<div class="sub">Add your Govee API key in Settings first.</div>';return;}
-  if(!stkPx()){o.innerHTML='<div class="sub">Schedules need your Cloudflare worker URL in Settings (Stock proxy URL).</div>';return;}
+  if(!stkPx()){o.innerHTML='<div class="sub">Schedules need your Cloudflare worker URL in Settings (Worker URL).</div>';return;}
   var h='';
   if(SC.err)h+='<div class="sub" style="color:#e8742c;margin-bottom:8px">'+(SC.err==='wrong key'?'These schedules belong to a different Govee key.':SC.err==='Failed to fetch'?'Could not reach your worker. Check your connection.':'Schedules error: '+esc(SC.err))+'</div>';
   if(SC.ed)return o.innerHTML=h+scEditor(),void 0;
@@ -1325,6 +1360,210 @@ $('scOut').addEventListener('change',function(ev){var t=ev.target,e=SC.ed;if(!e)
   if(t.hasAttribute('data-sctime'))e.t=t.value||'07:00';else if(t.hasAttribute('data-scoff')){e.off=+t.value;scDraw();}else if(t.hasAttribute('data-scdur'))e.dur=+t.value;else if(t.hasAttribute('data-scb'))e.b=+t.value;});
 $('scOut').addEventListener('input',function(ev){var t=ev.target;if(t.hasAttribute('data-scb')&&SC.ed){SC.ed.b=+t.value;var v=document.getElementById('scbv');if(v)v.textContent=t.value;}});
 scDraw();scLoad();
+// ---------- Memos: voice to text, notes, reminders ----------
+var MW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,'forty-five':45,fifty:50,ninety:90,a:1,an:1};
+var MWK=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],MMO=['january','february','march','april','may','june','july','august','september','october','november','december'];
+// Finds a date and time in plain English. Returns {at: ms or null, text: the rest}.
+function mmParse(raw,now){
+  now=now||new Date();
+  var t=' '+raw.replace(/\s+/g,' ').trim()+' ',day=null,hr=null,mi=0,ap='',part='',rel=null,wd=false,W='(\\d+|'+Object.keys(MW).join('|')+')';
+  function num(x){x=x.toLowerCase();return MW[x]!==undefined?MW[x]:+x;}
+  function take(re,f){var m=re.exec(t);if(!m)return false;if(f(m)===false)return false;t=t.slice(0,m.index)+' '+t.slice(m.index+m[0].length);return true;}
+  function mid(n){return new Date(now.getFullYear(),now.getMonth(),now.getDate()+n);}
+  t=t.replace(/\b([ap])\.? ?m\b\.?/gi,'$1m');
+  take(/ (?:please )?(?:can you )?(?:set (?:a |me a )?reminder|remind me|reminder)\b(?: to\b| for\b| about\b| that\b)?:?/i,function(){});
+  take(new RegExp(' in (?:about )?(half an hour|an hour and a half|'+W+' and a half hours?|'+W+' ?(minutes?|mins?|hours?|hrs?|days?|weeks?))(?= |[.,!])','i'),function(m){
+    var a=m[1].toLowerCase();
+    if(a==='half an hour')rel=30;else if(a==='an hour and a half')rel=90;else if(m[2])rel=num(m[2])*60+30;
+    else{var n=num(m[3]),u=m[4].toLowerCase();if(u[0]==='m')rel=n;else if(u[0]==='h')rel=n*60;else day=mid(n*(u[0]==='w'?7:1));}
+  });
+  if(rel===null){
+    if(day===null)take(/ (?:on )?(?:the )?day after tomorrow\b/i,function(){day=mid(2);})||take(/ tomorrow\b/i,function(){day=mid(1);})||take(/ tonight\b/i,function(){day=mid(0);part='night';})||take(/ today\b/i,function(){day=mid(0);})
+      ||take(new RegExp(' (?:on |this |next )*('+MWK.join('|')+')\\b','i'),function(m){day=mid((MWK.indexOf(m[1].toLowerCase())-now.getDay()+7)%7);wd=true;});
+    function md(mo,d){if(d<1||d>31)return false;day=new Date(now.getFullYear(),mo,d);if(day<mid(0))day.setFullYear(day.getFullYear()+1);wd=false;}
+    take(new RegExp(' (?:on )?('+MMO.join('|')+') (\\d{1,2})(?:st|nd|rd|th)?\\b(?!:)','i'),function(m){return md(MMO.indexOf(m[1].toLowerCase()),+m[2]);})
+      ||take(new RegExp(' (?:on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ('+MMO.join('|')+')\\b','i'),function(m){return md(MMO.indexOf(m[2].toLowerCase()),+m[1]);});
+    take(/ (?:in the |this )?(morning|afternoon|evening)\b/i,function(m){part=m[1].toLowerCase();});
+    take(/ (?:at )?(?:12 )?(noon|midnight)\b/i,function(m){if(m[1].toLowerCase()==='noon'){hr=12;ap='pm';}else{hr=12;ap='am';}})
+      ||take(new RegExp(' (?:at )?(half|quarter) (past|to) '+W+'(?: ?(am|pm))?\\b','i'),function(m){var h=num(m[3]);if(h<1||h>12)return false;hr=h;mi=m[1].toLowerCase()==='half'?30:15;if(m[2].toLowerCase()==='to'){mi=60-mi;hr=h===1?12:h-1;}ap=(m[4]||'').toLowerCase();})
+      ||take(/ (?:at |by |around )?(\d{1,2})[:.](\d{2})(?: ?(am|pm))?\b/i,function(m){if(+m[1]>23||+m[2]>59)return false;hr=+m[1];mi=+m[2];ap=(m[3]||'').toLowerCase();if(m[1].length===2&&m[1][0]==='0'&&!ap)ap='am';})
+      ||take(new RegExp(' (?:at |by |around )?'+W+' ?(am|pm)\\b','i'),function(m){var h=num(m[1]);if(h<1||h>12)return false;hr=h;ap=m[2].toLowerCase();})
+      ||take(new RegExp(' (?:at|by) '+W+"(?: o'?clock)?(?= |[.,!])",'i'),function(m){var h=num(m[1]);if(/^an?$/i.test(m[1])||h>23)return false;hr=h;});
+  }
+  var at=null;
+  if(rel!==null)at=new Date(Math.ceil((now.getTime()+rel*60000)/60000)*60000);
+  else if(day||hr!==null||part){
+    var b=day||mid(0),h=hr,sure=true;
+    if(h===null)h=part==='morning'?8:part==='afternoon'?14:part==='evening'?19:part==='night'?20:9;
+    else if(ap){h=h%12+(ap==='pm'?12:0);if(hr===12&&ap==='am'&&(!day||part==='night'))h=24;}
+    else if(h<=12&&h>0){
+      if(part==='morning')h=h%12;else if(part)h=h===12?(part==='night'?24:12):h+12;
+      else{sure=false;h=h===12?12:h<7?h+12:h;}
+    }
+    at=new Date(b.getFullYear(),b.getMonth(),b.getDate(),h,mi);
+    var td=b.getTime()===mid(0).getTime();
+    if(td&&!sure&&at<=now&&h<12)at.setHours(h+12);
+    if(at<=now){if(wd)at.setDate(at.getDate()+7);else if(!day)at.setDate(at.getDate()+1);}
+    at=new Date(at);
+    if(!day&&!sure&&at.getTime()-now>43200000&&h>=12){var alt=new Date(at.getTime()-43200000);if(alt>now&&alt.getHours()>=6)at=alt;}
+  }
+  t=t.replace(/\s+/g,' ').replace(/ ([.,!?])/g,'$1').trim().replace(/^(?:to|that|about|for|and|[.,])\s+/i,'').replace(/[\s,]+(?:at|on|by|and)?[.,]?$/i,'');
+  return {at:at?at.getTime():null,text:t?t[0].toUpperCase()+t.slice(1):''};
+}
+var MM={ed:null,rec:null,on:false,msg:'',t0:0,push:'',busy:false};
+if(!Array.isArray(S.memos))S.memos=[];
+// This phone's notification id. Kept out of the backup so a restored phone gets its own.
+var RM={};try{RM=JSON.parse(localStorage.getItem('glance-rem'))||{};}catch(e){}
+function rmSave(){try{localStorage.setItem('glance-rem',JSON.stringify(RM));}catch(e){}}
+MM.new={text:S.memoD||'',rem:false,at:null,man:false,tman:false};
+function mmLoc(ms){var d=new Date(ms),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+function mmWhen(ms){
+  var d=new Date(ms),n=new Date(),k=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000);
+  var day=k===0?'Today':k===1?'Tomorrow':k===-1?'Yesterday':(k>1&&k<7?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate());
+  return day+' '+fmt(d.getHours()*60+d.getMinutes());
+}
+// Works out memo or reminder, and the time, from the text. Manual choices always win.
+function mmAuto(f){
+  if(!f.man)f.rem=/\bremind(er| me)\b/i.test(f.text);
+  if(f.rem&&!f.tman)f.at=mmParse(f.text).at;
+}
+function mmForm(f,w){
+  return '<textarea data-mf="text" rows="3" placeholder="'+(w==='new'?'Tap the mic, or type here':'')+'" style="min-height:92px">'+esc(f.text)+'</textarea>'
+    +'<div style="margin-top:10px">'+segc('mmk',f.rem?1:0,['Memo','Reminder'])+'</div>'
+    +(f.rem?'<input type="datetime-local" data-mf="at" aria-label="Reminder time" value="'+(f.at?mmLoc(f.at):'')+'" style="margin-top:10px"><div class="gvc" style="margin-top:10px"><button type="button" data-mq="60">In 1 hour</button><button type="button" data-mq="eve">Evening</button><button type="button" data-mq="tom">Tomorrow</button></div>':'')
+    +'<div class="gvs" style="margin-top:14px"><button type="button" data-mm="save">Save</button>'+(w==='new'?'':'<button type="button" class="ghost" data-mm="cancel">Cancel</button><button type="button" class="ghost" data-mm="del">Delete</button>')+'</div>'
+    +(f.err?'<div class="sub" role="alert" style="margin-top:6px">'+esc(f.err)+'</div>':'');
+}
+function mmComp(){$('mmForm').innerHTML=mmForm(MM.new,'new');}
+function mmRow(m){
+  if(MM.ed&&MM.ed.id===m.id)return '<div class="mmr" data-ed="1" style="display:block">'+mmForm(MM.ed,'ed')+'</div>';
+  var late=m.at&&!m.done&&m.at<=Date.now();
+  return '<div class="mmr'+(m.done?' dn':'')+'">'+(m.at?'<button type="button" class="mmc" data-done="'+m.id+'" aria-label="'+(m.done?'Mark as not done':'Mark as done')+'">'+(m.done?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</button>':'')
+    +'<div class="mmb" data-open="'+m.id+'"><div class="mmt">'+esc(m.text)+'</div><div class="sub">'+(m.at?(late?'<b style="color:var(--tx)">Due</b> &middot; ':'')+mmWhen(m.at):mmWhen(m.t))+'</div></div></div>';
+}
+function mmDraw(){
+  var L=S.memos,rem=L.filter(function(m){return m.at&&!m.done;}).sort(function(a,b){return a.at-b.at;}),dn=L.filter(function(m){return m.at&&m.done;}).sort(function(a,b){return b.at-a.at;}),me=L.filter(function(m){return !m.at;}).sort(function(a,b){return b.t-a.t;});
+  var st='';
+  if(rem.length||dn.length){
+    var no={unsup:'This browser cannot show notifications, so reminders only appear in this list.',setup:'Add your Worker URL and Govee key in Settings to get notifications.',ask:'Notifications are off, so reminders only appear in this list.',deny:'Notifications are blocked. Allow them for Glance in your phone settings.'}[MM.push];
+    st=no?'<div class="sub" style="margin-top:12px">'+no+'</div>'+(MM.push==='ask'?'<div class="gvs" style="margin-top:10px"><button type="button" data-mm="allow">Turn on notifications</button></div>':'')
+      :MM.push==='ok'?'<div class="gvs" style="margin-top:12px"><button type="button" class="ghost" data-mm="test">Test notification</button></div>'
+      :MM.push?'<div class="sub" role="alert" style="margin-top:12px">'+esc(MM.push)+'</div><div class="gvs" style="margin-top:10px"><button type="button" class="ghost" data-mm="retry">Try again</button></div>':'';
+    if(MM.msg)st+='<div class="sub" style="margin-top:6px">'+esc(MM.msg)+'</div>';
+  }
+  $('mmRem').innerHTML=(rem.length?rem.map(mmRow).join(''):'<div class="sub">Nothing coming up.</div>')
+    +(dn.length?'<div class="sub mmd" data-mm="dn"><span>Done ('+dn.length+')</span><span>'+(MM.dn?'Hide':'Show')+'</span></div>'+(MM.dn?dn.map(mmRow).join('')+'<div class="gvs" style="margin-top:10px"><button type="button" class="ghost" data-mm="clear">Clear done</button></div>':''):'')+st;
+  $('mmList').innerHTML=me.length?me.map(mmRow).join(''):'<div class="sub">No memos yet.</div>';
+}
+// ----- voice -----
+var MSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function mmStat(t){$('mmStat').textContent=t;}
+function mmIdle(t){MM.on=false;clearInterval(MM.tick);$('mmMic').classList.remove('on');$('mmMic').setAttribute('aria-label','Start recording');mmStat(t||'Tap to talk');}
+function mmListen(){
+  var r=new MSR(),got='',base=MM.base;MM.rec=r;r.lang='en-CA';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onresult=function(e){
+    var s='';for(var i=0;i<e.results.length;i++){var x=e.results[i][0].transcript.trim();if(!x)continue;s=s&&x.toLowerCase().indexOf(s.toLowerCase())===0?x:(s?s+' ':'')+x;}
+    got=s;MM.base=(base?base+(/[\s]$/.test(base)?'':' '):'')+(base?s:s?s[0].toUpperCase()+s.slice(1):'');
+    MM.new.text=MM.base;S.memoD=MM.base;save();var a=$('mmForm').querySelector('textarea');if(a){a.value=MM.base;a.scrollTop=a.scrollHeight;}
+  };
+  r.onerror=function(e){
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')MM.fail='Microphone is blocked. Allow it for this site in your browser settings.';
+    else if(e.error==='network')MM.fail='Voice needs an internet connection.';
+    else if(e.error==='audio-capture')MM.fail='No microphone found.';
+    else if(e.error==='language-not-supported')MM.fail='Voice typing is not available on this phone. Use the mic on your keyboard.';
+  };
+  r.onend=function(){
+    if(MM.rec!==r)return;
+    MM.empty=got?0:MM.empty+1;
+    if(MM.on&&!MM.fail&&MM.empty<2&&!document.hidden){try{mmListen();return;}catch(x){}}
+    MM.rec=null;mmIdle(MM.fail||(MM.new.text?'':'I did not hear anything. Tap to try again.'));mmAuto(MM.new);mmComp();
+  };
+  r.start();
+}
+function mmStop(){if(!MM.on)return;MM.on=false;mmStat('Finishing...');if(MM.rec)try{MM.rec.stop();}catch(e){}
+  var r=MM.rec;setTimeout(function(){if(r&&MM.rec===r){MM.rec=null;try{r.abort();}catch(e){}mmIdle();mmAuto(MM.new);mmComp();}},2500);}
+$('mmMic').addEventListener('click',function(){
+  if(MM.on){mmStop();return;}
+  if(MM.rec)return;
+  if(!MSR){mmStat('Voice typing is not supported in this browser. Use the mic on your keyboard.');return;}
+  MM.fail='';MM.empty=0;MM.base=MM.new.text.trim();MM.new.err='';
+  try{MM.on=true;mmListen();}catch(e){MM.rec=null;mmIdle('Could not start the microphone. Try again.');return;}
+  this.classList.add('on');this.setAttribute('aria-label','Stop recording');MM.t0=Date.now();
+  var f=function(){var s=Math.floor((Date.now()-MM.t0)/1000);mmStat('Listening '+Math.floor(s/60)+':'+('0'+s%60).slice(-2)+'. Tap to stop.');};f();clearInterval(MM.tick);MM.tick=setInterval(f,500);
+});
+document.addEventListener('visibilitychange',function(){if(document.hidden)mmStop();else{mmDraw();mmSync();}});
+// ----- notifications: upcoming reminders are copied to the worker, which sends them on time -----
+function mmApi(path,o){return scApi(path,o);}
+function mmSync(ask){
+  var up=S.memos.filter(function(m){return m.at&&!m.done&&m.at>Date.now()-60000;}).map(function(m){return {id:m.id,at:m.at,text:m.text};}).sort(function(a,b){return a.at-b.at;}).slice(0,100);
+  function set(s){if(MM.push!==s){MM.push=s;mmDraw();}}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){set('unsup');return Promise.resolve();}
+  if(!stkPx()||!gvKey()){set('setup');return Promise.resolve();}
+  if(Notification.permission==='denied'){set('deny');return Promise.resolve();}
+  if(Notification.permission!=='granted'&&!ask){set('ask');return Promise.resolve();}
+  if(!up.length&&!RM.s&&!ask)return Promise.resolve(set('ok'));
+  return (MM.q=(MM.q||Promise.resolve()).then(function(){
+    return Promise.resolve(Notification.permission==='granted'?'granted':Notification.requestPermission()).then(function(p){
+      if(p!=='granted'){set(p==='denied'?'deny':'ask');return;}
+      return navigator.serviceWorker.ready.then(function(reg){
+        return reg.pushManager.getSubscription().then(function(s){
+          if(s)return s;
+          return mmApi('/push/key').then(function(j){
+            var b=atob(j.key.replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+            return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u});
+          });
+        });
+      }).then(function(s){
+        if(!RM.id){RM.id=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(10)),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');rmSave();}
+        var body=JSON.stringify({id:RM.id,sub:s.toJSON(),items:up});
+        if(RM.s===body){set('ok');return;}
+        return mmApi('/rem',{method:'PUT',body:body}).then(function(){RM.s=body;rmSave();set('ok');});
+      });
+    });
+  }).catch(function(e){set(e.message==='wrong key'?'Reminders are not saved for notifications: this Govee key does not match your worker.':'Could not set up notifications. '+(e.message==='Failed to fetch'?'Check your connection.':e.message));}));
+}
+function mmCard(f){return f===MM.new?mmComp:mmDraw;}
+function mmHandle(root,get){
+  root.addEventListener('input',function(e){var k=e.target.getAttribute('data-mf'),f=get();if(!k||!f)return;
+    if(k==='text'){f.text=e.target.value;if(MM.rec&&f===MM.new)MM.base=f.text;if(f===MM.new){S.memoD=f.text;save();}var a=f.rem,b=f.at;mmAuto(f);
+      if(a!==f.rem||b!==f.at){var p=e.target.selectionStart;mmCard(f)();var x=root.querySelector('[data-mf=text]');if(x){x.focus();x.setSelectionRange(p,p);}}}
+    else{f.at=e.target.value?new Date(e.target.value).getTime():null;f.tman=true;f.man=true;}
+  });
+  root.addEventListener('click',function(e){
+    var b=e.target.closest('button,[data-open],[data-mm]');if(!b)return;var f=get(),a=b.getAttribute('data-mm');
+    if(b.hasAttribute('data-open')){var m=S.memos.filter(function(x){return x.id===b.getAttribute('data-open');})[0];if(m){MM.ed={id:m.id,text:m.text,rem:!!m.at,at:m.at||null,man:true,tman:true};mmDraw();}return;}
+    if(b.hasAttribute('data-done')){S.memos.forEach(function(x){if(x.id===b.getAttribute('data-done'))x.done=!x.done;});save();mmDraw();mmSync();return;}
+    if(a==='dn'){MM.dn=!MM.dn;mmDraw();return;}
+    if(a==='clear'){if(confirm('Delete all done reminders?')){S.memos=S.memos.filter(function(x){return !(x.at&&x.done);});save();mmDraw();}return;}
+    if(a==='allow'||a==='retry'){mmSync(true);return;}
+    if(a==='test'){MM.msg='Sending...';mmDraw();mmSync(true).then(function(){return mmApi('/rem/test',{method:'POST',body:JSON.stringify({id:RM.id})});}).then(function(j){MM.msg=j.ok?'Sent. It should show up in a few seconds.':'Not delivered (code '+j.status+').';}).catch(function(x){MM.msg='Problem: '+x.message;}).then(mmDraw);return;}
+    if(!f)return;
+    if(b.getAttribute('data-a')==='mmk'){f.rem=b.getAttribute('data-i')==='1';f.man=true;f.err='';if(f.rem&&!f.tman)f.at=mmParse(f.text).at;mmCard(f)();return;}
+    var q=b.getAttribute('data-mq');
+    if(q){var n=new Date(),d;if(q==='60')d=new Date(Math.ceil((n.getTime()+3600000)/60000)*60000);else{d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(q==='tom'?1:0),q==='tom'?8:19);if(d<=n)d.setDate(d.getDate()+1);}f.at=d.getTime();f.tman=f.man=true;f.err='';mmCard(f)();return;}
+    if(a==='cancel'){MM.ed=null;mmDraw();return;}
+    if(a==='del'){if(confirm('Delete this?')){S.memos=S.memos.filter(function(x){return x.id!==f.id;});MM.ed=null;save();mmDraw();mmSync();}return;}
+    if(a==='save'){
+      if(f===MM.new&&MM.rec){var r=MM.rec;MM.rec=null;try{r.abort();}catch(x){}mmIdle();mmAuto(f);}
+      var txt=f.text.trim();
+      if(!txt){f.err='Say or type something first.';mmCard(f)();return;}
+      if(f.rem&&!f.at){f.err='Pick a time first.';mmCard(f)();return;}
+      var old=f.id&&S.memos.filter(function(x){return x.id===f.id;})[0];
+      if(f.rem&&f.at<=Date.now()&&!(old&&old.at===f.at)){f.err='That time has already passed.';mmCard(f)();return;}
+      if(f.rem&&!f.id)txt=mmParse(txt).text||txt;
+      if(old){old.text=txt;if(f.rem){if(old.at!==f.at)old.done=false;old.at=f.at;}else{delete old.at;delete old.done;}MM.ed=null;}
+      else{var o={id:'m'+Date.now().toString(36),t:Date.now(),text:txt};if(f.rem)o.at=f.at;S.memos.push(o);MM.new={text:'',rem:false,at:null,man:false,tman:false};S.memoD='';mmIdle('Saved');setTimeout(function(){if(!MM.on&&!MM.rec)mmStat('Tap to talk');},2000);mmComp();}
+      save();mmDraw();mmSync(f.rem);
+    }
+  });
+}
+mmHandle($('mmForm'),function(){return MM.new;});mmHandle($('mmRem'),function(){return MM.ed;});mmHandle($('mmList'),function(){return MM.ed;});
+mmAuto(MM.new);mmIdle();mmComp();mmDraw();mmSync();
+setInterval(function(){if(!document.hidden&&!MM.ed)mmDraw();},30000);
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='memos')mmGo();});
+function mmGo(){var i=[].slice.call(document.querySelectorAll('#tabs .tab')).map(function(x){return x.textContent.trim();}).indexOf('Memos');if(i>=0&&window.__pager)window.__pager.goto(i);}
+if(/[?&]tab=memos/.test(location.search)){try{history.replaceState(null,'',location.pathname);}catch(e){}window.addEventListener('load',mmGo);}
+
 $('gvRef').addEventListener('click',function(){gvLoad();scLoad();});
 $('gkey').value=S.gkey||'';var gvT=0;$('gkey').addEventListener('input',function(){S.gkey=this.value.trim();save();clearTimeout(gvT);GV.mode=null;GV.dev=[];gvT=setTimeout(gvLoad,800);});
 gvLoad();setInterval(function(){if(!document.hidden&&gvKey())GV.dev.forEach(gvState);},300000);

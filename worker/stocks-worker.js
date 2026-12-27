@@ -5,7 +5,11 @@
 //   /sched             GET or PUT light schedules (stored in KV, protected by the Govee key)
 //   /sched/run         POST {id} to run one schedule now (test button)
 //   /eccc?bbox=...     Environment Canada city page weather pass-through (fallback if direct fetch fails)
-// Cron trigger (every minute) runs due schedules.
+//   /push/key          public key the app needs to subscribe to notifications
+//   /rem               PUT {id, sub, items:[{id, at, text}]} upcoming reminders for one phone (same Govee key check)
+//   /rem/test          POST {id} to send a test notification to that phone
+// Cron trigger (every minute) runs due schedules and sends due reminders.
+// KV: cfg = light schedules, rem = reminders per phone, remsent = recently sent ids, vapid = push signing key.
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -40,6 +44,36 @@ export default {
       if (!/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/.test(bb)) return j({ error: 'bad bbox' }, 400);
       const r = await fetch(`https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&lang=en&limit=30&bbox=${bb}`, { cf: { cacheTtl: 300, cacheEverything: true } });
       return new Response(await r.text(), { status: r.status, headers: CORS });
+    }
+
+    if (u.pathname === '/push/key' || u.pathname === '/rem' || u.pathname === '/rem/test') {
+      if (!env.SCHED) return j({ error: 'storage not set up' }, 500);
+      const key = (req.headers.get('X-Govee-Key') || '').trim();
+      if (key.length < 8) return j({ error: 'missing key' }, 401);
+      const cfg = await env.SCHED.get('cfg', 'json');
+      if (cfg ? cfg.key !== key : u.pathname !== '/push/key') return j({ error: cfg ? 'wrong key' : 'no schedules' }, 403);
+      const vapid = await env.SCHED.get('vapid', 'json');
+      if (!vapid) return j({ error: 'push not set up' }, 500);
+      if (u.pathname === '/push/key') return j({ key: vapid.pub });
+      const b = await req.json().catch(() => null);
+      if (!b || !/^[a-z0-9]{8,40}$/.test(b.id || '')) return j({ error: 'bad body' }, 400);
+      const rem = (await env.SCHED.get('rem', 'json')) || {};
+      if (u.pathname === '/rem/test' && req.method === 'POST') {
+        if (!rem[b.id] || !rem[b.id].sub) return j({ error: 'phone not registered yet' }, 404);
+        const st = await push(rem[b.id].sub, { title: 'Glance', body: 'Test notification. Reminders will look like this.', tag: 'test' }, vapid).catch(e => e.message);
+        return j({ ok: st >= 200 && st < 300, status: st });
+      }
+      if (u.pathname !== '/rem' || req.method !== 'PUT') return j({ error: 'not found' }, 404);
+      if (!okSub(b.sub) || !Array.isArray(b.items) || b.items.length > 100) return j({ error: 'bad body' }, 400);
+      if (!rem[b.id] && Object.keys(rem).length >= 6) {
+        // Drop the phone that synced longest ago (reinstalls create a new id).
+        delete rem[Object.keys(rem).sort((x, y) => (rem[x].t || 0) - (rem[y].t || 0))[0]];
+      }
+      // The same browser subscription may only appear once, or reminders would arrive twice.
+      for (const k of Object.keys(rem)) if (k !== b.id && rem[k].sub && rem[k].sub.endpoint === b.sub.endpoint) delete rem[k];
+      rem[b.id] = { t: Date.now(), sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, items: b.items.map(x => ({ id: String(x.id).slice(0, 40), at: +x.at || 0, text: String(x.text || '').slice(0, 500) })) };
+      await env.SCHED.put('rem', JSON.stringify(rem));
+      return j({ ok: true });
     }
 
     if (u.pathname === '/sched' || u.pathname === '/sched/run') {
@@ -87,6 +121,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     if (!env.SCHED) return;
+    ctx.waitUntil(reminders(env, event.scheduledTime || Date.now()).catch(e => console.log('reminders', e.message)));
     const cfg = await env.SCHED.get('cfg', 'json');
     if (!cfg || !cfg.key || !cfg.s || !cfg.s.length) return;
     const now = localNow(new Date(event.scheduledTime || Date.now()));
@@ -176,4 +211,57 @@ function sunsetLocal(lat, lng) {
   const a = 0.0009 + (w + lw) / (2 * Math.PI) + n;
   const Jset = J2000 + a + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
   return localNow(new Date((Jset + 0.5 - J1970) * dayMs)).min;
+}
+
+// Sends every reminder that came due in the last 5 minutes and was not sent yet. The window covers a
+// late cron run or a stale KV read. If one is ever sent twice, the shared tag replaces it on the phone.
+async function reminders(env, now) {
+  const rem = await env.SCHED.get('rem', 'json');
+  if (!rem) return;
+  const due = [];
+  for (const d of Object.keys(rem)) for (const it of rem[d].items || []) if (it.at < now + 60000 && it.at > now - 300000) due.push([d, it]);
+  if (!due.length) return;
+  const sent = (await env.SCHED.get('remsent', 'json')) || [];
+  const todo = due.filter(([d, it]) => sent.indexOf(d + it.id + it.at) < 0);
+  if (!todo.length) return;
+  const vapid = await env.SCHED.get('vapid', 'json');
+  const done = [];
+  for (const [d, it] of todo) {
+    const st = await push(rem[d].sub, { title: 'Reminder', body: it.text, tag: it.id }, vapid).catch(e => e.message);
+    if (st >= 200 && st < 300 || st === 404 || st === 410) done.push(d + it.id + it.at);
+    else console.log('push failed', st);
+  }
+  if (done.length) await env.SCHED.put('remsent', JSON.stringify(done.concat(sent).slice(0, 60)));
+}
+
+// Web Push: only real browser push services are accepted as targets.
+const PUSHHOST = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
+function okSub(x) { return !!(x && typeof x.endpoint === 'string' && x.endpoint.length < 1200 && PUSHHOST.test(x.endpoint) && x.keys && /^[\w-]{80,100}$/.test(x.keys.p256dh) && /^[\w-]{16,40}$/.test(x.keys.auth)); }
+const te = new TextEncoder();
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, len * 8));
+}
+// RFC 8291 message encryption (aes128gcm) signed with VAPID (RFC 8292).
+async function push(sub, msg, vapid) {
+  const EC = { name: 'ECDH', namedCurve: 'P-256' };
+  const ua = unb64(sub.keys.p256dh), auth = unb64(sub.keys.auth), salt = crypto.getRandomValues(new Uint8Array(16));
+  const eph = await crypto.subtle.generateKey(EC, true, ['deriveBits']);
+  const as = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, EC, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(te.encode('WebPush: info\0'), ua, as), 32);
+  const cek = await hkdf(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12);
+  const aes = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, aes, cat(te.encode(JSON.stringify(msg)), new Uint8Array([2]))));
+  const body = cat(salt, new Uint8Array([0, 0, 16, 0, as.length]), as, ct);
+  const h = b64(te.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64(te.encode(JSON.stringify({ aud: new URL(sub.endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'https://plebejers.github.io/Morning-App/' })));
+  const sk = await crypto.subtle.importKey('jwk', vapid.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, sk, te.encode(h));
+  const r = await fetch(sub.endpoint, { method: 'POST', body, headers: { Authorization: 'vapid t=' + h + '.' + b64(sig) + ', k=' + vapid.pub, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '14400', Urgency: 'high' } });
+  return r.status;
 }
